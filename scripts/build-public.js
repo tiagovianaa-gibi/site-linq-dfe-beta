@@ -39,7 +39,7 @@ const DASHBOARD = /^dashboard\/(index\.html$|arriuna-card-generator\.html$|asset
 
 // Extensões que o site serve. Planilhas não entram.
 const ALLOWED_EXT = new Set([
-  ".html", ".css", ".js", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp",
+  ".html", ".css", ".js", ".mjs", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp",
   ".gif", ".ico", ".mp4", ".wav", ".mp3", ".woff", ".woff2", ".pdf",
 ]);
 

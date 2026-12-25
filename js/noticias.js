@@ -10,8 +10,9 @@ import {
   normalizeImageUrl,
   loadJSON,
 } from './shared.js';
+import { escapeHtml, safeUrl } from './news-html.mjs';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
-import { getFirestore, collection, getDocs } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { getFirestore, collection, getDocs, query, where } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 const hasFirebaseConfig = !!(window.RUNTIME_CONFIG && window.RUNTIME_CONFIG.firebase);
 const firebaseConfig = hasFirebaseConfig ? window.RUNTIME_CONFIG.firebase : null;
@@ -147,10 +148,8 @@ async function loadNoticiasData() {
 }
 
 function getImagem(noticia) {
-  return (
-    normalizeImageUrl(noticia.imagemCard || noticia.imagem, 'assets/banners/placeholder.jpg') ||
-    'assets/banners/placeholder.jpg'
-  );
+  const url = normalizeImageUrl(noticia.imagemCard || noticia.imagem, 'assets/banners/placeholder.jpg');
+  return escapeHtml(safeUrl(url, { image: true }) || 'assets/banners/placeholder.jpg');
 }
 
 function rememberStaticNoticias(items = []) {
@@ -275,7 +274,7 @@ async function fetchNoticiasPage(reset = false) {
     const db = ensureFirestore();
     if (!db) return [];
     // Busca simples: traz todas as notícias sem depender de campo dataPublicacao
-    const snap = await getDocs(collection(db, 'noticias'));
+    const snap = await getDocs(query(collection(db, 'noticias'), where('status', '==', 'publicada')));
 
     const docs = snap.docs || [];
     lastVisible = null;
@@ -299,7 +298,7 @@ async function fetchNoticiasFullFallback() {
   try {
     const db = ensureFirestore();
     if (!db) return [];
-    const snap = await getDocs(collection(db, 'noticias'));
+    const snap = await getDocs(query(collection(db, 'noticias'), where('status', '==', 'publicada')));
     const items = [];
     snap.forEach((docSnap) => items.push(mapFirestoreNoticia(docSnap)));
     hasMore = false;
@@ -374,13 +373,13 @@ function renderNoticias() {
 
       card.innerHTML = `
         <div style="position: relative; height: 220px; overflow: hidden;">
-          <img src="${img}" alt="${noticia.titulo || ''}"
+          <img src="${img}" alt="${escapeHtml(noticia.titulo)}"
                style="width:100%; height:100%; ${imgStyle}" loading="lazy"
                onerror="this.src='assets/banners/placeholder.jpg'">
           <div style="position:absolute; inset:0; background: linear-gradient(180deg, rgba(0,0,0,0.05) 0%, rgba(0,0,0,0.35) 100%);"></div>
           <div style="position:absolute; left:0; right:0; bottom:0; padding: var(--spacing-md); color: #fff;">
             <p style="font-size:0.9rem; opacity:0.9; margin:0 0 6px 0;">${dataLabel || ''}</p>
-            <h3 style="margin:0; font-size:1.1rem; line-height:1.2;">${noticia.titulo || ''}</h3>
+            <h3 style="margin:0; font-size:1.1rem; line-height:1.2;">${escapeHtml(noticia.titulo)}</h3>
           </div>
         </div>
       `;
@@ -405,8 +404,8 @@ function renderNoticias() {
     const cardUrl = getNoticiaUrl(noticia);
     card.onclick = () => (window.location.href = cardUrl);
 
-    const safeTitulo = noticia.titulo || '';
-    const safeResumo = noticia.resumo || '';
+    const safeTitulo = escapeHtml(noticia.titulo);
+    const safeResumo = escapeHtml(noticia.resumo);
     const dataLabel = formatDate(noticia.data);
     const img = getImagem(noticia);
     const imgStyle = buildImageStyle(noticia.imagemCardFit, noticia.imagemCardFocoX, noticia.imagemCardFocoY);
@@ -465,7 +464,7 @@ function renderNoticias() {
 }
 
 function buildImageStyle(fit, focoX, focoY) {
-  const finalFit = fit || 'cover';
+  const finalFit = fit === 'contain' ? 'contain' : 'cover';
   const x = Number.isFinite(focoX) ? focoX : 50;
   const y = Number.isFinite(focoY) ? focoY : 35;
   return `object-fit:${finalFit}; object-position:${x}% ${y}%;`;

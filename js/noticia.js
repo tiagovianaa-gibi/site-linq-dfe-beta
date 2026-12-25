@@ -9,6 +9,7 @@ import {
   normalizeImageUrl,
   loadJSON,
 } from "./shared.js";
+import { escapeHtml, sanitizeNewsHtml, safeUrl } from "./news-html.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getFirestore,
@@ -16,6 +17,8 @@ import {
   getDocs,
   doc,
   getDoc,
+  query,
+  where,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 if (!window.RUNTIME_CONFIG || !window.RUNTIME_CONFIG.firebase) {
@@ -140,8 +143,7 @@ function writeCache(items) {
 }
 
 function extractPlainText(html = "", maxLength = 160) {
-  const tmp = document.createElement("div");
-  tmp.innerHTML = html;
+  const tmp = new DOMParser().parseFromString(html, "text/html").body;
   const text = (tmp.textContent || tmp.innerText || "").trim();
   if (!maxLength || text.length <= maxLength) return text;
   return text.slice(0, maxLength).trim() + "...";
@@ -417,14 +419,16 @@ function renderNoticia() {
 
   const dataFormatada = data ? formatDate(data) : "";
   const categoriaLabel = categoria || "";
-  const metaText = [dataFormatada, categoriaLabel].filter(Boolean).join(" . ");
+  const metaText = escapeHtml([dataFormatada, categoriaLabel].filter(Boolean).join(" . "));
 
   const cover = normalizeImageUrl(imagem || imagemCard, "assets/banners/placeholder.jpg");
-  const heroFit = imagemHeroFit || "cover";
+  const heroFit = imagemHeroFit === "contain" ? "contain" : "cover";
   const heroPosX = Number.isFinite(imagemHeroFocoX) ? imagemHeroFocoX : 50;
   const heroPosY = Number.isFinite(imagemHeroFocoY) ? imagemHeroFocoY : 35;
-  const coverSafe = sanitizeHTML(toAbsoluteUrl(cover));
-  const tituloSafe = sanitizeHTML(titulo);
+  const coverSafe = escapeHtml(
+    toAbsoluteUrl(safeUrl(cover, { image: true }) || "/assets/banners/placeholder.jpg").replace(/'/g, "%27")
+  );
+  const tituloSafe = escapeHtml(titulo);
 
   if (contentEl) {
     const safeResumo = resumo ? sanitizeHTML(resumo) : "";
@@ -455,7 +459,7 @@ function renderNoticia() {
       ? `<p class="noticia-resumo">${safeResumo}</p>`
       : "";
 
-    const corpoHtml = conteudo || "";
+    const corpoHtml = sanitizeNewsHtml(conteudo);
     const leiaTambemHtml = `
       <aside class="noticia-relacionados">
         <h2>Leia também</h2>
@@ -641,7 +645,9 @@ async function loadNoticiasLocal() {
 async function fetchNoticias() {
   try {
     const db = ensureFirestore();
-    const snap = await getDocs(collection(db, "noticias"));
+    const snap = await getDocs(
+      query(collection(db, "noticias"), where("status", "==", "publicada"))
+    );
     const items = [];
     snap.forEach((docSnap) => items.push(mapFirestoreNoticia(docSnap)));
     return items.filter((n) => {
