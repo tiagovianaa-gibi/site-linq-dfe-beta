@@ -231,37 +231,24 @@
     <section class="hero-video">
 
 
-      <video id="heroVideo" muted loop playsinline preload="none" poster="assets/banners/placeholder.jpg">
+      <picture>
+        <source media="(max-width: 640px)" srcset="assets/hero/hero-celular.jpg">
+        <img class="hero-image" src="assets/hero/hero.jpg" width="1460" height="650" alt="Quadrilha se apresentando no Circuito" fetchpriority="high">
+      </picture>
 
-
-        <source data-src="assets/hero/hero.mp4" type="video/mp4">
-
-
-        Seu navegador não suporta vídeo.
-
-
-      </video>
-
+      <div class="hero-overlay">
+        <div class="hero-overlay-inner">
+          <p class="hero-eyebrow">Temporada 2026</p>
+          <h1 class="hero-title">O São João do DF e Entorno tem casa</h1>
+          <p class="hero-subtitle">Circuito, rankings, notícias e resultados das quadrilhas juninas do Distrito Federal e Entorno &mdash; tudo em um só lugar.</p>
+          <div class="hero-actions">
+            <a class="hero-btn hero-btn--primary" href="circuito-2026.html">Ver o Circuito 2026</a>
+            <a class="hero-btn hero-btn--ghost" href="quadrilhas.html">Conhecer as quadrilhas</a>
+          </div>
+        </div>
+      </div>
 
     </section>
-
-
-
-
-
-    <!-- Controles de áudio -->
-
-
-    <section class="audio-controls">
-
-
-      <button id="btnAtivarSom" onclick="ativarSom()" aria-pressed="false">Ativar som do vídeo</button>
-
-
-      <button id="btnSilenciar" onclick="silenciarSom()" aria-pressed="false" disabled style="display: none;">Silenciar som</button>
-
-
-          </section>
 
 
 
@@ -353,81 +340,16 @@
       <div class="container">
 
 
-        <h1 class="section-title">Próximos eventos</h1>
+        <h2 class="section-title">Próximos eventos</h2>
 
 
-        <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--spacing-md);">
-
-
-          <article class="card">
-
-
-            <div class="card-body">
-
-
-              <h3 class="card-title">Troféu Quadrilheiro</h3>
-
-
-              <p class="card-text">Premiação e reconhecimento dos destaques da temporada junina.</p>
-
-
-              <a class="btn" href="trofeu-quadrilheiro/">Ver evento</a>
-
-
-            </div>
-
-
-          </article>
-
-
-          <article class="card">
-
-
-            <div class="card-body">
-
-
-              <h3 class="card-title">Bloco Arriúna</h3>
-
-
-              <p class="card-text">Ação cultural que celebra a tradição junina e mobiliza a comunidade.</p>
-
-
-              <a class="btn" href="bloco-arriuna/">Ver evento</a>
-
-
-            </div>
-
-
-          </article>
-
-
-          <article class="card">
-
-
-            <div class="card-body">
-
-
-              <h3 class="card-title">Esquenta São João</h3>
-
-
-              <p class="card-text">Abertura da temporada com ensaios e apresentações abertas ao público.</p>
-
-
-              <a class="btn" href="pre-junino/">Ver evento</a>
-
-
-            </div>
-
-
-          </article>
-
-
-        </div>
-
-
+        <article class="card">
+          <div class="card-body">
+            <h3 class="card-title">27º Circuito de Quadrilhas Juninas</h3>
+            <p class="card-text">Datas a confirmar.</p>
+          </div>
+        </article>
       </div>
-
-
     </section>
 
 
@@ -440,7 +362,7 @@
       <div class="home-section-header">
 
 
-        <h1 class="home-section-title">Notícias</h1>
+        <h2 class="home-section-title">Notícias</h2>
 
 
         <a href="noticias.html" class="btn btn-ghost">
@@ -488,7 +410,7 @@
 
         <div class="campeas-header">
 
-          <h1 class="section-title">Campeãs do Circuito</h1>
+          <h2 class="section-title">Campeãs do Circuito</h2>
 
           </div>
 
@@ -504,7 +426,7 @@
             <div class="campea-media">
 
 
-              <img src="assets/fotos-quadrilhas/atual-campea-especial.jpg" alt="Arroxa o Nó - campeã do Grupo Especial em 2026">
+              <img loading="lazy" src="assets/fotos-quadrilhas/mini/atual-campea-especial.jpg" alt="Arroxa o Nó - campeã do Grupo Especial em 2026">
 
 
             </div>
@@ -540,7 +462,7 @@
             <div class="campea-media">
 
 
-              <img src="assets/fotos-quadrilhas/paixao-cangaco.jpg" alt="Paixão Cangaço - campeã do Grupo de Acesso em 2026" style="object-position: 50% 38%;">
+              <img loading="lazy" src="assets/fotos-quadrilhas/mini/paixao-cangaco.jpg" alt="Paixão Cangaço - campeã do Grupo de Acesso em 2026" style="object-position: 50% 38%;">
 
 
             </div>
@@ -579,7 +501,7 @@
 
       <div class="container">
 
-        <h1 class="section-title">Destaques 2026</h1>
+        <h2 class="section-title">Destaques 2026</h2>
 
         <h3 class="section-subtitle" style="text-align: left; font-size: 1.5rem; margin-top: var(--spacing-lg);">Grupo Especial</h3>
 
@@ -653,7 +575,7 @@
   <div class="container">
 
 
-    <h1 class="section-title">Acesso Rápido</h1>
+    <h2 class="section-title">Acesso Rápido</h2>
 
 
     <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--spacing-md);">
@@ -758,7 +680,7 @@
       <div class="container">
 
 
-        <h1 class="section-title">Parceiros</h1>
+        <h2 class="section-title">Parceiros</h2>
 
 
         <div class="grid" id="parceirosGrid"></div>
@@ -787,7 +709,7 @@
     });
   }
 </script>
-<script type="module" src="js/home-noticias.js"></script>
+<script type="module" src="js/home-noticias.js?v=20261225"></script>
   <script type="module" src="js/shared.min.js"></script>
 
 

@@ -2,75 +2,10 @@
    INDEX.JS - Lógica da Home
    ============================================ */
 
-import { loadJSON, getQuadrilhaPhoto, applyFocal, slugify } from './shared.js';
+import { loadJSON, getMiniPhoto, getQuadrilhaPhoto, applyFocal, slugify } from './shared.js';
 
 let quadrilhas = [];
 let parceiros = [];
-
-/**
- * Controles de áudio do vídeo hero
- */
-window.ativarSom = function() {
-  const video = document.getElementById('heroVideo');
-  if (video) {
-    ensureHeroVideoLoaded();
-    video.muted = false;
-    video.play().catch(() => {});
-    const btnOn = document.getElementById('btnAtivarSom');
-    const btnOff = document.getElementById('btnSilenciar');
-    const statusEl = document.getElementById('audioStatus');
-    if (btnOn && btnOff) {
-      btnOn.disabled = true;
-      btnOn.style.display = 'none';
-      btnOn.setAttribute('aria-pressed', 'true');
-      btnOff.disabled = false;
-      btnOff.style.display = 'inline-block';
-      btnOff.setAttribute('aria-pressed', 'false');
-    }
-    if (statusEl) statusEl.textContent = 'Som ativado';
-  }
-};
-
-window.silenciarSom = function() {
-  const video = document.getElementById('heroVideo');
-  if (video) {
-    video.muted = true;
-    const btnOff = document.getElementById('btnSilenciar');
-    const btnOn = document.getElementById('btnAtivarSom');
-    const statusEl = document.getElementById('audioStatus');
-    if (btnOn && btnOff) {
-      btnOff.disabled = true;
-      btnOff.style.display = 'none';
-      btnOff.setAttribute('aria-pressed', 'true');
-      btnOn.disabled = false;
-      btnOn.style.display = 'inline-block';
-      btnOn.setAttribute('aria-pressed', 'false');
-    }
-    if (statusEl) statusEl.textContent = 'Som silenciado';
-  }
-};
-
-let heroLoaded = false;
-function ensureHeroVideoLoaded() {
-  if (heroLoaded) return;
-  const video = document.getElementById('heroVideo');
-  if (!video) return;
-  const source = video.querySelector('source[data-src]');
-  if (source && !source.src) {
-    source.src = source.getAttribute('data-src');
-  }
-  heroLoaded = true;
-}
-
-function lazyLoadHero() {
-  ensureHeroVideoLoaded();
-  const video = document.getElementById('heroVideo');
-  if (!video) return;
-  video.load();
-  video.play().catch(() => {
-    // autoplay pode ser bloqueado; manter poster
-  });
-}
 
 /**
  * Renderiza card de quadrilha
@@ -94,11 +29,17 @@ function renderQuadrilhaCard(quad, destacado = false) {
   };
 
   const img = document.createElement('img');
-  img.src = photo;
+  img.src = getMiniPhoto(photo);
   img.alt = quad.nome;
   img.className = 'card-image';
+  img.loading = 'lazy';
   img.onerror = function() {
-    this.src = 'assets/banners/placeholder.jpg';
+    // Sem miniatura, tenta a foto inteira antes da imagem padrão.
+    this.onerror = () => {
+      this.onerror = null;
+      this.src = 'assets/banners/placeholder.jpg';
+    };
+    this.src = photo;
   };
 
   if (quad.focal) {
@@ -203,16 +144,6 @@ async function init() {
 
   renderHighlights();
   renderParceiros();
-
-  // Lazy load do vídeo após ocioso ou primeira interação
-  if ('requestIdleCallback' in window) {
-    requestIdleCallback(lazyLoadHero, { timeout: 2000 });
-  } else {
-    setTimeout(lazyLoadHero, 1500);
-  }
-  ['scroll', 'pointerdown', 'keydown'].forEach((evt) => {
-    window.addEventListener(evt, lazyLoadHero, { once: true, passive: true });
-  });
 
   import('./shared.js').then((module) => {
     module.setActiveNav();

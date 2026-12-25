@@ -8,6 +8,7 @@ import {
   setActiveNav,
   normalizeImageUrl,
   loadJSON,
+  useLocalNewsImages,
 } from "./shared.js";
 import { escapeHtml, sanitizeNewsHtml, safeUrl } from "./news-html.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -154,7 +155,7 @@ function toAbsoluteUrl(path) {
   const normalized = normalizeImageUrl(path, path);
 
   try {
-    return new URL(normalized, window.location.href).href;
+    return new URL(normalized, document.baseURI).href;
   } catch (e) {
     return window.location.href;
   }
@@ -650,6 +651,7 @@ async function fetchNoticias() {
     );
     const items = [];
     snap.forEach((docSnap) => items.push(mapFirestoreNoticia(docSnap)));
+    useLocalNewsImages(items, await loadJSON("data/noticias.json"));
     return items.filter((n) => {
       const status = (n.status || "").toString().toLowerCase();
       return status === "publicada";
@@ -668,7 +670,7 @@ async function fetchNoticiaById(id) {
     if (!snap.exists()) return null;
     const mapped = mapFirestoreNoticia(snap);
     if ((mapped.status || "").toLowerCase() !== "publicada") return null;
-    return mapped;
+    return useLocalNewsImages([mapped], await loadJSON("data/noticias.json"))[0];
   } catch (err) {
     console.error("Erro ao buscar Notícia por id:", err);
     return null;

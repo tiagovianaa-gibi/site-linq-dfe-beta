@@ -513,7 +513,31 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     await deleteDoc(doc(db, "noticias", id));
   }
 
-  async function uploadCoverImage(file, slugText) {
+  // Foto de câmera tem vários MB; o site mostra no máximo 1600 px de largura.
+  async function shrinkImage(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      if (ratio === 1 && file.size < 400 * 1024) return file;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * ratio);
+      canvas.height = Math.round(bitmap.height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (err) {
+      console.warn("Imagem enviada sem reduzir:", err);
+      return file;
+    }
+  }
+
+  async function uploadCoverImage(original, slugText) {
+    const file = await shrinkImage(original);
     const extension = file.name.split(".").pop();
     const unique = `${Date.now()}-${Math.round(Math.random() * 1000)}`;
     const filename = `${slugText || "noticia"}-${unique}.${extension}`;

@@ -61,6 +61,29 @@ function insertBeforeHeadClose(html, snippet) {
   return html.replace(headClose, () => `${snippet}\n\n</head>`);
 }
 
+// Tirar e recolocar as tags do <head> deixa linhas vazias. Sem isto, cada
+// execução aumentava os arquivos e gerava um commit mesmo sem notícia nova.
+function tidyBlankLines(html) {
+  return html.replace(/\r\n?/g, "\n").replace(/\n(?:[ \t]*\n){2,}/g, "\n\n");
+}
+
+// Apaga as páginas de notícias que saíram do ar.
+function removeStalePages(slugs) {
+  const keep = new Set(slugs);
+  const removed = new Set();
+  fs.readdirSync(NOTICIA_DIR).forEach((name) => {
+    if (!name.endsWith(".html") || keep.has(name.slice(0, -5))) return;
+    fs.rmSync(path.join(NOTICIA_DIR, name));
+    removed.add(name.slice(0, -5));
+  });
+  fs.readdirSync(NOTICIAS_DIR, { withFileTypes: true }).forEach((entry) => {
+    if (!entry.isDirectory() || keep.has(entry.name)) return;
+    fs.rmSync(path.join(NOTICIAS_DIR, entry.name), { recursive: true });
+    removed.add(entry.name);
+  });
+  removed.forEach((slug) => console.log(`[build] Removida: ${slug}`));
+}
+
 function updateTitle(html, title) {
   const pattern = new RegExp("<title>.*?<\\/title>", "i");
   const replacement = `<title>${title}</title>`;
@@ -88,11 +111,19 @@ function updateCanonical(html, href) {
   return insertBeforeHeadClose(stripped, replacement);
 }
 
+// A <base> tem de vir antes de qualquer link: depois do CSS, /noticias/ procurava
+// o estilo em /noticias/css/ e a página abria sem formatação.
 function updateBaseHref(html, href = "/") {
-  const pattern = new RegExp("<base\\s+href=\"[^\"]*\"\\s*\\/?>", "gi");
-  const replacement = `<base href="${href}">`;
-  const stripped = html.replace(pattern, "");
-  return insertBeforeHeadClose(stripped, replacement);
+  const stripped = html.replace(/<base\s+href="[^"]*"\s*\/?>/gi, "");
+  return stripped.replace(/<head>/i, () => `<head>\n<base href="${href}">`);
+}
+
+function safeDecode(value) {
+  try {
+    return decodeURI(value);
+  } catch {
+    return value;
+  }
 }
 
 function toSitePath(value, fallback = "") {
@@ -106,7 +137,7 @@ function toSitePath(value, fallback = "") {
     return toSitePath(fallback, "");
   }
 
-  const clean = encodeURI(url.replace(/^\.?\//, "").replace(/^\/+/, ""));
+  const clean = encodeURI(safeDecode(url).replace(/^\.?\//, "").replace(/^\/+/, ""));
   if (!clean) return "";
   return `/${clean}`;
 }
@@ -341,14 +372,18 @@ function loadNoticiasLocal() {
   }
 }
 
+let fromFirestore = false;
+
 async function loadNoticias() {
   const adminData = await fetchNoticiasFromAdmin();
   if (adminData && adminData.length) {
+    fromFirestore = true;
     console.log(`[build] Fonte: firebase-admin (${adminData.length} artigos)`);
     return adminData;
   }
   const remote = await fetchNoticiasFromFirestore();
   if (remote && remote.length) {
+    fromFirestore = true;
     console.log(`[build] Fonte: Firestore REST (${remote.length} artigos)`);
     return remote;
   }
@@ -737,7 +772,7 @@ async function resolveImageUrl(url, fileBaseName = "noticia") {
   if (!isRemoteUrl(url)) return url;
 
   const filename = extractFilenameFromUrl(url);
-  if (!filename) return url;
+  if (!filename || !/\.(jpe?g|png|webp|gif)$/i.test(filename)) return url;
 
   const destPath = path.join(ASSETS_NOTICIAS_DIR, filename);
   if (fs.existsSync(destPath)) return `assets/noticias/${filename}`;
@@ -794,7 +829,7 @@ async function main() {
   if (!listTemplate) {
     throw new Error("noticias.html not found.");
   }
-  const listHtml = injectNoticiasHtml(listTemplate, noticias);
+  const listHtml = tidyBlankLines(injectNoticiasHtml(listTemplate, noticias));
   fs.writeFileSync(NOTICIAS_HTML, listHtml, "utf8");
   fs.writeFileSync(path.join(NOTICIAS_DIR, "index.html"), listHtml, "utf8");
 
@@ -802,13 +837,16 @@ async function main() {
   noticias.forEach((item) => {
     if (!item.slug) return;
     staticSlugs.push(item.slug);
-    const pageHtml = buildNoticiaPage(item);
+    const pageHtml = tidyBlankLines(buildNoticiaPage(item));
     fs.writeFileSync(path.join(NOTICIA_DIR, `${item.slug}.html`), pageHtml, "utf8");
 
     const prettyDir = path.join(NOTICIAS_DIR, item.slug);
     fs.mkdirSync(prettyDir, { recursive: true });
     fs.writeFileSync(path.join(prettyDir, "index.html"), pageHtml, "utf8");
   });
+
+  // Só limpa quando a lista veio do Firestore: numa falha de rede nada é apagado.
+  if (fromFirestore && staticSlugs.length) removeStalePages(staticSlugs);
 
   fs.writeFileSync(STATIC_SLUGS_FILE, JSON.stringify(staticSlugs, null, 2), "utf8");
 
