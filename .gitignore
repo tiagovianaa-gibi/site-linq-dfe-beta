@@ -23,3 +23,11 @@ js/portal-notas.min.js
 .firebase-config/
 .firebase-config/service-account.json
 service-account.json
+
+# Pasta publicada, gerada por scripts/build-public.js
+_site/
+
+# Listas de participantes (dados pessoais)
+assets/credenciamento/**/*.pdf
+assets/credenciamento/**/*.csv
+assets/credenciamento/**/*.xls*
