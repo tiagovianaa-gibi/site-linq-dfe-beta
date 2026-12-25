@@ -722,6 +722,13 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     state.editorDirty = false;
   }
 
+  // O botão principal só respeita a situação escolhida quando a notícia já está
+  // no ar ou quando se escolheu arquivar. Nos outros casos ele publica.
+  function keepsChosenStatus() {
+    const saved = state.items.find((item) => item.id === state.currentId);
+    return saved?.status === "publicada" || els.statusSelect?.value === "arquivada";
+  }
+
   function updateEditorStatus() {
     const status = els.statusSelect?.value || "rascunho";
     if (els.draftBadge) {
@@ -729,7 +736,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
       els.draftBadge.textContent = status;
     }
     if (els.publishBtn) {
-      els.publishBtn.textContent = state.currentId ? "Atualizar" : "Publicar";
+      els.publishBtn.textContent = keepsChosenStatus() ? "Atualizar" : "Publicar";
     }
   }
 
@@ -1211,7 +1218,9 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     }
 
     if (els.publishBtn) {
-      els.publishBtn.addEventListener("click", () => saveEditor(els.statusSelect?.value || "publicada"));
+      els.publishBtn.addEventListener("click", () => {
+        saveEditor(keepsChosenStatus() ? els.statusSelect?.value : "publicada");
+      });
     }
 
     if (els.previewBtn) {

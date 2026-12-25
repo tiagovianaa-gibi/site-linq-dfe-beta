@@ -4862,7 +4862,7 @@ renderR();renderE();renderT();renderQ();renderP();
 // Sincroniza bottom nav com tab inicial (perfis)
 document.querySelector('.bnav-item[data-tab="perfis"]')?.classList.add('on');
 // Handle ?q= URL param — abrir direto no perfil da quadrilha
-(()=>{try{const _uq=new URLSearchParams(location.search).get('q');if(_uq){const _um=ALL_DATA.find(d=>qSlug(d.q)===_uq);if(_um)setTimeout(()=>openQP(_um.q),0);}}catch(e){}})();
+(()=>{try{const _uq=new URLSearchParams(location.search).get('q');if(_uq){const _um=ALL_DATA.find(d=>qSlug(d.q).replace(/-/g,'')===qSlug(_uq).replace(/-/g,''));if(_um)setTimeout(()=>openQP(_um.q),0);}}catch(e){}})();
 </script>
 
 <!-- ══ BOTTOM NAV (mobile) ══ -->
