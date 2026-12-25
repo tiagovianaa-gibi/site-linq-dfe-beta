@@ -46,15 +46,10 @@ const ALLOWED_EXT = new Set([
 // Listas de participantes nunca são publicadas.
 const PRIVATE = /^assets\/credenciamento\/(?!certificados\/)/;
 
-// TEMPORÁRIO: a emissão atual ainda lê esta planilha. Apagar esta linha depois
-// de importar a lista no portal e conferir um certificado.
-const TEMPORARY = new Set(["assets/credenciamento/etapa-1/amor-junino.xlsx"]);
-
 // Gerado no workflow a partir dos Secrets; não é rastreado pelo git.
 const GENERATED = ["js/runtime-config.js"];
 
 function isPublic(file) {
-  if (TEMPORARY.has(file)) return true;
   if (PRIVATE.test(file)) return false;
   if (!file.includes("/")) {
     return ROOT_FILES.has(file) || (file.endsWith(".html") && !ROOT_HTML_EXCLUDED.has(file));
