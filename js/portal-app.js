@@ -3376,9 +3376,9 @@ async function loadCurrentUserData(user) {
   if (dadosBtn) {
     dadosBtn.addEventListener("click", () => {
       const quadId = currentUserData?.quadrilhaId;
-      const base = "/dashboard/linqdfe-dashboard.html";
+      const base = "/central-de-dados/";
       const url = (papel === "QUADRILHA_ADMIN" && quadId)
-        ? base + "?q=" + quadId
+        ? base + "?q=" + encodeURIComponent(quadId)
         : base;
       window.open(url, "_blank");
     });
@@ -5215,17 +5215,15 @@ function mapTipoLancamento(tipo) {
 
 function normalizeFinanceiroNatureza(value) {
 
-  return value === "DESPESA" ? "DESPESA" : "RECEITA";
+  // Lançamento antigo sem natureza não vira receita: aparece como "Não informada".
+  return value === "DESPESA" || value === "RECEITA" ? value : "NAO_INFORMADA";
 
 }
 
 function mapNaturezaLancamento(natureza) {
 
-  return normalizeFinanceiroNatureza(natureza) === "DESPESA"
-
-    ? "Despesa"
-
-    : "Receita";
+  const labels = { DESPESA: "Despesa", RECEITA: "Receita" };
+  return labels[normalizeFinanceiroNatureza(natureza)] || "Não informada";
 
 }
 
@@ -5529,13 +5527,9 @@ function formatDateShort(dateStr) {
 
 
 
-  const d = new Date(dateStr);
-
-
-
-
-
-  if (Number.isNaN(d.getTime())) return dateStr;
+  // parseDateValue lê "AAAA-MM-DD" no fuso local; new Date() leria em UTC (um dia antes).
+  const d = parseDateValue(dateStr);
+  if (!d) return dateStr;
 
 
 
@@ -6465,7 +6459,7 @@ async function openAssembleiaRelatorio(assembleiaId) {
 
 
 
-  const relatorioWindow = window.open("", "_blank", "noopener,noreferrer");
+  const relatorioWindow = window.open("", "_blank");
 
 
 
@@ -6507,6 +6501,7 @@ async function openAssembleiaRelatorio(assembleiaId) {
 
 
 
+  relatorioWindow.opener = null;
   relatorioWindow.document.open();
 
 
@@ -9975,9 +9970,10 @@ async function loadFinanceiroForCurrentUser() {
         <option value="">Todas</option>
         <option value="RECEITA">Receitas</option>
         <option value="DESPESA">Despesas</option>
+        <option value="NAO_INFORMADA">Não informada</option>
       `;
 
-      const naturezaValida = ["", "RECEITA", "DESPESA"].includes(previousNaturezaFilter)
+      const naturezaValida = ["", "RECEITA", "DESPESA", "NAO_INFORMADA"].includes(previousNaturezaFilter)
         ? previousNaturezaFilter
         : "";
 
@@ -10563,7 +10559,7 @@ function resetFinanceiroFormState(clearMessage = true) {
 
   if (clearMessage && finFormMessage) setText(finFormMessage, "");
 
-  if (finNaturezaSelect) finNaturezaSelect.value = "RECEITA";
+  if (finNaturezaSelect) finNaturezaSelect.value = "";
 
 
 
@@ -10621,7 +10617,9 @@ function startEditingLancamento(lancamento) {
 
   if (finNaturezaSelect)
 
-    finNaturezaSelect.value = normalizeFinanceiroNatureza(lancamento.natureza);
+    finNaturezaSelect.value = ["RECEITA", "DESPESA"].includes(lancamento.natureza)
+      ? lancamento.natureza
+      : "";
 
 
 
@@ -14621,19 +14619,9 @@ if (quadrilhaForm) {
 
 
 
-        entidade: "LINQ-DFE",
-
-
-
-
-
-        ativa: true,
-
-
-
-
-
-      });
+        // Só no cadastro novo; na edição valem os valores já gravados.
+        ...(originalId ? {} : { entidade: "LINQ-DFE", ativa: true }),
+      }, { merge: true });
 
 
 
@@ -16039,7 +16027,7 @@ if (finForm) {
 
     const tipo = finTipoSelect.value;
 
-    const natureza = normalizeFinanceiroNatureza(finNaturezaSelect?.value);
+    const natureza = finNaturezaSelect?.value || "";
 
 
 
@@ -16111,7 +16099,7 @@ if (finForm) {
 
 
 
-        "Preencha quadrilha, tipo, ano, descrição e valor."
+        "Preencha quadrilha, natureza, tipo, ano, descrição e valor."
 
 
 
