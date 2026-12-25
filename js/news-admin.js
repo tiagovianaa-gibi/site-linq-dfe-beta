@@ -1,4 +1,5 @@
-﻿import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+﻿import { escapeHtml, safeUrl, sanitizeNewsHtml } from "./news-html.mjs";
+import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getFirestore,
   collection,
@@ -8,6 +9,8 @@ import {
   addDoc,
   setDoc,
   deleteDoc,
+  query,
+  where,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import {
@@ -202,8 +205,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
   }
 
   function stripHtml(html) {
-    const div = document.createElement("div");
-    div.innerHTML = html || "";
+    const div = new DOMParser().parseFromString(html || "", "text/html").body;
     return (div.textContent || "").trim();
   }
 
@@ -374,7 +376,12 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
 
   async function listPosts() {
     try {
-      const snap = await getDocs(collection(db, "noticias"));
+      const ref = collection(db, "noticias");
+      const snap = await getDocs(ref).catch((err) => {
+        // Quem não edita notícias só pode ler as publicadas.
+        if (err?.code !== "permission-denied") throw err;
+        return getDocs(query(ref, where("status", "==", "publicada")));
+      });
       return snap.docs.map((docSnap) => ({
         id: docSnap.id,
         ...docSnap.data(),
@@ -425,7 +432,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
       cardImageFocalY: cardFocoY,
       tags: Array.isArray(raw.tags) ? raw.tags : [],
       status: (raw.status || "rascunho").toLowerCase(),
-      contentHtml: raw.conteudo || "",
+      contentHtml: sanitizeNewsHtml(raw.conteudo || ""),
       contentText: raw.conteudoBruto || "",
       featuredHome: !!raw.destaqueHome,
       featuredOrder: raw.destaqueOrdem || "",
@@ -463,7 +470,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
       imagemCapaFocoY: Number.isFinite(post.coverImageFocalY) ? post.coverImageFocalY : 35,
       tags: post.tags || [],
       status: post.status || "rascunho",
-      conteudo: post.contentHtml || "",
+      conteudo: sanitizeNewsHtml(post.contentHtml || ""),
       conteudoBruto: stripHtml(post.contentHtml || ""),
       destaqueHome: !!post.featuredHome,
       destaqueOrdem: post.featuredOrder || null,
@@ -506,7 +513,31 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     await deleteDoc(doc(db, "noticias", id));
   }
 
-  async function uploadCoverImage(file, slugText) {
+  // Foto de câmera tem vários MB; o site mostra no máximo 1600 px de largura.
+  async function shrinkImage(file) {
+    if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
+    try {
+      const bitmap = await createImageBitmap(file);
+      const ratio = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
+      if (ratio === 1 && file.size < 400 * 1024) return file;
+      const canvas = document.createElement("canvas");
+      canvas.width = Math.round(bitmap.width * ratio);
+      canvas.height = Math.round(bitmap.height * ratio);
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+      const blob = await new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.82));
+      if (!blob || blob.size >= file.size) return file;
+      return new File([blob], file.name.replace(/\.[^.]*$/, "") + ".jpg", { type: "image/jpeg" });
+    } catch (err) {
+      console.warn("Imagem enviada sem reduzir:", err);
+      return file;
+    }
+  }
+
+  async function uploadCoverImage(original, slugText) {
+    const file = await shrinkImage(original);
     const extension = file.name.split(".").pop();
     const unique = `${Date.now()}-${Math.round(Math.random() * 1000)}`;
     const filename = `${slugText || "noticia"}-${unique}.${extension}`;
@@ -576,9 +607,9 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
       if (state.selected.has(item.id)) tr.classList.add("is-selected");
       tr.innerHTML = `
         <td><input type=\"checkbox\" data-select-row=\"${item.id}\" ${state.selected.has(item.id) ? "checked" : ""} /></td>
-        <td class=\"news-title-cell\">${item.title}</td>
-        <td><span class=\"status-pill status-${item.status}\">${item.status}</span></td>
-        <td><div class=\"news-tags-cell\">${item.tags.map((tag) => `<span class=\"news-tag-chip\">${tag}</span>`).join("") || "-"}</div></td>
+        <td class=\"news-title-cell\">${escapeHtml(item.title)}</td>
+        <td><span class=\"status-pill status-${escapeHtml(item.status)}\">${escapeHtml(item.status)}</span></td>
+        <td><div class=\"news-tags-cell\">${item.tags.map((tag) => `<span class=\"news-tag-chip\">${escapeHtml(tag)}</span>`).join("") || "-"}</div></td>
         <td>${formatDate(item.updatedAt)}</td>
         <td>${item.featuredHome ? "Sim" : "Nao"}</td>
         <td>
@@ -646,7 +677,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     if (els.titleInput) els.titleInput.value = post?.title || "";
     if (els.excerptInput) els.excerptInput.value = post?.excerpt || "";
     if (els.leadInput) els.leadInput.value = post?.lead || "";
-    if (els.contentEditor) els.contentEditor.innerHTML = post?.contentHtml || "";
+    if (els.contentEditor) els.contentEditor.innerHTML = sanitizeNewsHtml(post?.contentHtml || "");
     if (els.statusSelect) els.statusSelect.value = post?.status || "rascunho";
     if (els.visibilitySelect) els.visibilitySelect.value = post?.visibility || "publica";
     if (els.publishDateInput) {
@@ -715,6 +746,13 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     state.editorDirty = false;
   }
 
+  // O botão principal só respeita a situação escolhida quando a notícia já está
+  // no ar ou quando se escolheu arquivar. Nos outros casos ele publica.
+  function keepsChosenStatus() {
+    const saved = state.items.find((item) => item.id === state.currentId);
+    return saved?.status === "publicada" || els.statusSelect?.value === "arquivada";
+  }
+
   function updateEditorStatus() {
     const status = els.statusSelect?.value || "rascunho";
     if (els.draftBadge) {
@@ -722,7 +760,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
       els.draftBadge.textContent = status;
     }
     if (els.publishBtn) {
-      els.publishBtn.textContent = state.currentId ? "Atualizar" : "Publicar";
+      els.publishBtn.textContent = keepsChosenStatus() ? "Atualizar" : "Publicar";
     }
   }
 
@@ -773,20 +811,21 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
 
   function updatePreview() {
     if (!els.contentPreview || !els.contentEditor) return;
-    els.contentPreview.innerHTML = els.contentEditor.innerHTML || "<p>Sem conteudo.</p>";
+    els.contentPreview.innerHTML =
+      sanitizeNewsHtml(els.contentEditor.innerHTML) || "<p>Sem conteudo.</p>";
   }
 
   function renderTags() {
     if (!els.tagsList) return;
     els.tagsList.innerHTML = state.tags
-      .map((tag) => `<span class=\"news-tag-chip\" data-tag=\"${tag}\">${tag}</span>`)
+      .map((tag) => `<span class=\"news-tag-chip\" data-tag=\"${escapeHtml(tag)}\">${escapeHtml(tag)}</span>`)
       .join("");
   }
 
   function renderKeywords() {
     if (!els.metaKeywordsList) return;
     els.metaKeywordsList.innerHTML = state.keywords
-      .map((tag) => `<span class=\"news-tag-chip\" data-keyword=\"${tag}\">${tag}</span>`)
+      .map((tag) => `<span class=\"news-tag-chip\" data-keyword=\"${escapeHtml(tag)}\">${escapeHtml(tag)}</span>`)
       .join("");
   }
 
@@ -981,7 +1020,7 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
       }
       els.tagsSuggest.innerHTML = matches
         .slice(0, 5)
-        .map((tag) => `<div class=\"news-suggest-item\" data-tag=\"${tag}\">${tag}</div>`)
+        .map((tag) => `<div class=\"news-suggest-item\" data-tag=\"${escapeHtml(tag)}\">${escapeHtml(tag)}</div>`)
         .join("");
       els.tagsSuggest.classList.add("is-open");
     };
@@ -1203,7 +1242,9 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     }
 
     if (els.publishBtn) {
-      els.publishBtn.addEventListener("click", () => saveEditor(els.statusSelect?.value || "publicada"));
+      els.publishBtn.addEventListener("click", () => {
+        saveEditor(keepsChosenStatus() ? els.statusSelect?.value : "publicada");
+      });
     }
 
     if (els.previewBtn) {
@@ -1469,12 +1510,12 @@ const firebaseConfig = window.RUNTIME_CONFIG.firebase;
     if (!post || !els.previewContent) return;
     const title = post.title || "Sem titulo";
     const excerpt = post.excerpt || "";
-    const image = post.coverImageUrl;
-    const html = post.contentHtml || "<p>Sem conteudo.</p>";
+    const image = safeUrl(post.coverImageUrl, { image: true });
+    const html = sanitizeNewsHtml(post.contentHtml) || "<p>Sem conteudo.</p>";
     els.previewContent.innerHTML = `
-      ${image ? `<img src=\"${image}\" alt=\"${title}\" style=\"width:100%; border-radius:12px; margin-bottom:12px;\" />` : ""}
-      <h2>${title}</h2>
-      <p>${excerpt}</p>
+      ${image ? `<img src=\"${escapeHtml(image)}\" alt=\"${escapeHtml(title)}\" style=\"width:100%; border-radius:12px; margin-bottom:12px;\" />` : ""}
+      <h2>${escapeHtml(title)}</h2>
+      <p>${escapeHtml(excerpt)}</p>
       <div>${html}</div>
     `;
     if (els.previewOpenLink) {
