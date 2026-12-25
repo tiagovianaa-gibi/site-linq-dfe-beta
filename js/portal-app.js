@@ -16,6 +16,7 @@
 
 
 
+import { sanitizeNewsHtml } from "./news-html.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 
 
@@ -1874,19 +1875,11 @@ function escapeHtml(text) {
 
 
 
-    .replace(/&/g, "&")
-
-
-
-
-
+    .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
-
-
-
-
-
-    .replace(/>/g, "&gt;");
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 
 
 
@@ -3383,9 +3376,9 @@ async function loadCurrentUserData(user) {
   if (dadosBtn) {
     dadosBtn.addEventListener("click", () => {
       const quadId = currentUserData?.quadrilhaId;
-      const base = "/dashboard/linqdfe-dashboard.html";
+      const base = "/central-de-dados/";
       const url = (papel === "QUADRILHA_ADMIN" && quadId)
-        ? base + "?q=" + quadId
+        ? base + "?q=" + encodeURIComponent(quadId)
         : base;
       window.open(url, "_blank");
     });
@@ -3440,6 +3433,28 @@ async function loadCurrentUserData(user) {
 
 
 
+// Consultas por papel: a Liga lê tudo; a quadrilha lê só o que é dela.
+// As regras do Firestore recusam consultas mais amplas que isso.
+function isLigaAdminUser() {
+  return currentUserData?.papel === "LIGA_ADMIN";
+}
+
+async function getDocsPorQuadrilha(nomeColecao) {
+  const ref = collection(db, nomeColecao);
+  if (isLigaAdminUser()) return (await getDocs(ref)).docs;
+  const quadrilhaId = currentUserData?.quadrilhaId;
+  if (currentUserData?.papel !== "QUADRILHA_ADMIN" || !quadrilhaId) return [];
+  return (await getDocs(query(ref, where("quadrilhaId", "==", quadrilhaId)))).docs;
+}
+
+async function getQuadrilhasDocs() {
+  if (isLigaAdminUser()) return (await getDocs(collection(db, "quadrilhas"))).docs;
+  const quadrilhaId = currentUserData?.quadrilhaId;
+  if (currentUserData?.papel !== "QUADRILHA_ADMIN" || !quadrilhaId) return [];
+  const snap = await getDoc(doc(db, "quadrilhas", quadrilhaId));
+  return snap.exists() ? [snap] : [];
+}
+
 async function fetchQuadrilhas(force = false) {
 
 
@@ -3476,7 +3491,7 @@ async function fetchQuadrilhas(force = false) {
 
 
 
-    const snap = await getDocs(collection(db, "quadrilhas"));
+    const snap = await getQuadrilhasDocs();
 
 
 
@@ -4238,7 +4253,7 @@ async function fetchDocumentos() {
 
 
 
-    const snap = await getDocs(collection(db, "documentos_quadrilha"));
+    const snap = await getDocsPorQuadrilha("documentos_quadrilha");
 
 
 
@@ -5200,17 +5215,15 @@ function mapTipoLancamento(tipo) {
 
 function normalizeFinanceiroNatureza(value) {
 
-  return value === "DESPESA" ? "DESPESA" : "RECEITA";
+  // Lançamento antigo sem natureza não vira receita: aparece como "Não informada".
+  return value === "DESPESA" || value === "RECEITA" ? value : "NAO_INFORMADA";
 
 }
 
 function mapNaturezaLancamento(natureza) {
 
-  return normalizeFinanceiroNatureza(natureza) === "DESPESA"
-
-    ? "Despesa"
-
-    : "Receita";
+  const labels = { DESPESA: "Despesa", RECEITA: "Receita" };
+  return labels[normalizeFinanceiroNatureza(natureza)] || "Não informada";
 
 }
 
@@ -5514,13 +5527,9 @@ function formatDateShort(dateStr) {
 
 
 
-  const d = new Date(dateStr);
-
-
-
-
-
-  if (Number.isNaN(d.getTime())) return dateStr;
+  // parseDateValue lê "AAAA-MM-DD" no fuso local; new Date() leria em UTC (um dia antes).
+  const d = parseDateValue(dateStr);
+  if (!d) return dateStr;
 
 
 
@@ -6450,7 +6459,7 @@ async function openAssembleiaRelatorio(assembleiaId) {
 
 
 
-  const relatorioWindow = window.open("", "_blank", "noopener,noreferrer");
+  const relatorioWindow = window.open("", "_blank");
 
 
 
@@ -6492,6 +6501,7 @@ async function openAssembleiaRelatorio(assembleiaId) {
 
 
 
+  relatorioWindow.opener = null;
   relatorioWindow.document.open();
 
 
@@ -9504,7 +9514,7 @@ async function fetchLancamentosFinanceiros() {
 
 
 
-  const snap = await getDocs(collection(db, "financeiro_quadrilha"));
+  const snap = await getDocsPorQuadrilha("financeiro_quadrilha");
 
 
 
@@ -9960,9 +9970,10 @@ async function loadFinanceiroForCurrentUser() {
         <option value="">Todas</option>
         <option value="RECEITA">Receitas</option>
         <option value="DESPESA">Despesas</option>
+        <option value="NAO_INFORMADA">Não informada</option>
       `;
 
-      const naturezaValida = ["", "RECEITA", "DESPESA"].includes(previousNaturezaFilter)
+      const naturezaValida = ["", "RECEITA", "DESPESA", "NAO_INFORMADA"].includes(previousNaturezaFilter)
         ? previousNaturezaFilter
         : "";
 
@@ -10548,7 +10559,7 @@ function resetFinanceiroFormState(clearMessage = true) {
 
   if (clearMessage && finFormMessage) setText(finFormMessage, "");
 
-  if (finNaturezaSelect) finNaturezaSelect.value = "RECEITA";
+  if (finNaturezaSelect) finNaturezaSelect.value = "";
 
 
 
@@ -10606,7 +10617,9 @@ function startEditingLancamento(lancamento) {
 
   if (finNaturezaSelect)
 
-    finNaturezaSelect.value = normalizeFinanceiroNatureza(lancamento.natureza);
+    finNaturezaSelect.value = ["RECEITA", "DESPESA"].includes(lancamento.natureza)
+      ? lancamento.natureza
+      : "";
 
 
 
@@ -14606,19 +14619,9 @@ if (quadrilhaForm) {
 
 
 
-        entidade: "LINQ-DFE",
-
-
-
-
-
-        ativa: true,
-
-
-
-
-
-      });
+        // Só no cadastro novo; na edição valem os valores já gravados.
+        ...(originalId ? {} : { entidade: "LINQ-DFE", ativa: true }),
+      }, { merge: true });
 
 
 
@@ -16024,7 +16027,7 @@ if (finForm) {
 
     const tipo = finTipoSelect.value;
 
-    const natureza = normalizeFinanceiroNatureza(finNaturezaSelect?.value);
+    const natureza = finNaturezaSelect?.value || "";
 
 
 
@@ -16096,7 +16099,7 @@ if (finForm) {
 
 
 
-        "Preencha quadrilha, tipo, ano, descrição e valor."
+        "Preencha quadrilha, natureza, tipo, ano, descrição e valor."
 
 
 
@@ -17106,7 +17109,13 @@ async function fetchNoticias() {
 
 
 
-  const snap = await getDocs(collection(db, "noticias"));
+  const podeEditarNoticias =
+    isLigaAdminUser() || currentUserData?.papel === "COMUNICACAO_ADMIN";
+  const snap = await getDocs(
+    podeEditarNoticias
+      ? collection(db, "noticias")
+      : query(collection(db, "noticias"), where("status", "==", "publicada"))
+  );
 
 
 
@@ -17310,7 +17319,7 @@ function renderNewsItem(n) {
 
 
 
-        <div class="news-item-title">${titulo}</div>
+        <div class="news-item-title">${escapeHtml(titulo)}</div>
 
 
 
@@ -17364,7 +17373,7 @@ function renderNewsItem(n) {
 
 
 
-              ? `<span>Tags: ${tags.join(", ")}</span>`
+              ? `<span>Tags: ${escapeHtml(tags.join(", "))}</span>`
 
 
 
@@ -17400,7 +17409,7 @@ function renderNewsItem(n) {
 
 
 
-            ? `<div class="news-item-meta" style="margin-top:4px;">${resumo}</div>`
+            ? `<div class="news-item-meta" style="margin-top:4px;">${escapeHtml(resumo)}</div>`
 
 
 
@@ -18096,7 +18105,7 @@ if (newsForm) {
 
 
 
-    const conteudoHtml = portalTextToHtml(conteudoRaw);
+    const conteudoHtml = sanitizeNewsHtml(portalTextToHtml(conteudoRaw));
 
 
 

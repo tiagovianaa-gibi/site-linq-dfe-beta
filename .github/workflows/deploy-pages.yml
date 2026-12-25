@@ -48,13 +48,16 @@ jobs:
       - name: Validate canonical assets/data
         run: node scripts/validate-assets-data.js
 
+      - name: Build public folder (only what the site uses)
+        run: node scripts/build-public.js
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
 
   deploy:
     runs-on: ubuntu-latest

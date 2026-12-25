@@ -1,25 +1,7 @@
-INSTRUÇÕES PARA O VÍDEO HERO
-============================
+IMAGEM DE ABERTURA DA PÁGINA INICIAL
 
-1. Coloque seu vídeo aqui com o nome: hero.mp4
+hero.jpg          computador (1460 px de largura)
+hero-celular.jpg  celular (900 px de largura)
 
-2. Formatos suportados:
-   - MP4 (recomendado)
-   - WebM
-
-3. Recomendações:
-   - Resolução: 1920x1080 (Full HD) ou superior
-   - Duração: 30-60 segundos (será em loop)
-   - Codec: H.264 para melhor compatibilidade
-   - Tamanho: tente manter abaixo de 10MB para melhor performance
-
-4. O vídeo será exibido em:
-   - Autoplay (muted inicialmente)
-   - Loop infinito
-   - Cover (preenche toda a área do hero)
-
-5. Controles de áudio:
-   - Inicialmente sem som (muted)
-   - Botões na página permitem ativar/silenciar
-
-
+Para trocar, mantenha os nomes e deixe cada arquivo com menos de 200 KB.
+A página inicial inteira deve ficar abaixo de 2 MB no celular.

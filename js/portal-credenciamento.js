@@ -6,6 +6,7 @@ import {
   getDoc,
   getDocs,
   setDoc,
+  writeBatch,
   collection,
   serverTimestamp,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -159,8 +160,8 @@ function inferHeader(headers, candidates = []) {
   return headers.find((h) => candidates.some((c) => normalize(h).includes(normalize(c)))) || "";
 }
 
-async function readRowsFromAsset(path) {
-  const extension = String(path || "").split(".").pop().toLowerCase();
+async function readRowsFromAsset(path, name = path) {
+  const extension = String(name || "").split(".").pop().toLowerCase();
 
   if (extension === "csv") {
     const text = await fetch(path).then((r) => {
@@ -280,72 +281,125 @@ async function refreshQuadDownloadStatus() {
     return;
   }
 
-  const etapa = getEtapaFromIndex(etapaId);
-  const fileEntry = (etapa?.arquivos || []).find((a) => (a.quadrilhaId || "") === quadrilhaId);
-  if (!fileEntry?.path) {
-    statusQuad("Planilha da quadrilha nao encontrada no index de assets.");
-    return;
-  }
-  statusQuad("Certificados disponiveis para download a partir da planilha em assets.");
+  statusQuad("Pronto para gerar os certificados.");
 }
 
-async function importListaAssets() {
-  if (!canUseOperacao()) {
-    statusAdmin("Somente a Liga pode importar planilhas.");
-    return;
-  }
-  const etapaId = getSelectedEtapa();
-  const quadrilhaId = getSelectedQuadrilha();
-  if (!etapaId || !quadrilhaId) {
-    statusAdmin("Selecione etapa e quadrilha.");
-    return;
-  }
+function participantesRef(etapaId, quadrilhaId) {
+  return collection(db, "etapas", etapaId, "quadrilhas", quadrilhaId, "participantes");
+}
 
+function rowsToParticipantes(rows) {
+  if (!rows.length) throw new Error("Arquivo sem linhas validas.");
+  const headers = Object.keys(rows[0]);
+  const cfg = state.index?.import_config || {};
+  const nomeHeader = inferHeader(headers, cfg.nome_candidates || ["nome"]);
+  const funcaoHeader = inferHeader(headers, cfg.funcao_candidates || ["funcao"]);
+  const cidadeHeader = inferHeader(headers, cfg.cidade_candidates || ["cidade"]);
+  if (!nomeHeader) throw new Error("Nao foi possivel identificar a coluna de nome.");
+
+  // Guarda só o que o certificado usa. CPF e outros documentos não são importados.
+  return rows
+    .map((row, idx) => ({
+      id: slug(`${row[nomeHeader] || "participante"}-${idx}`),
+      nome: String(row[nomeHeader] || "").trim(),
+      funcao: funcaoHeader ? String(row[funcaoHeader] || "").trim() : "",
+      cidade: cidadeHeader ? String(row[cidadeHeader] || "").trim() : "",
+    }))
+    .filter((p) => p.nome);
+}
+
+async function loadParticipantes(etapaId, quadrilhaId) {
+  try {
+    const snap = await getDocs(participantesRef(etapaId, quadrilhaId));
+    if (!snap.empty) {
+      return snap.docs
+        .map((d) => d.data())
+        .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
+    }
+  } catch (err) {
+    // Antes das regras novas esta leitura é negada; usa a planilha publicada.
+    if (err?.code !== "permission-denied") throw err;
+  }
   const etapa = getEtapaFromIndex(etapaId);
-  const fileEntry = (etapa?.arquivos || []).find((a) => (a.quadrilhaId || "") === quadrilhaId);
-  if (!fileEntry?.path) {
-    statusAdmin("Arquivo da quadrilha nao mapeado em data/credenciamento/index.json.");
+  const path = (etapa?.arquivos || []).find((a) => a.quadrilhaId === quadrilhaId)?.path;
+  return path ? rowsToParticipantes(await readRowsFromAsset(path)) : [];
+}
+
+function pickFile(accept) {
+  return new Promise((resolve) => {
+    const input = document.createElement("input");
+    input.type = "file";
+    input.accept = accept;
+    input.addEventListener("change", () => resolve(input.files?.[0] || null));
+    input.addEventListener("cancel", () => resolve(null));
+    input.click();
+  });
+}
+
+// A Liga escolhe a planilha no computador e a lista vai para o Firestore,
+// visível só para a Liga e para a própria quadrilha.
+async function importLista() {
+  if (!isLigaAdmin()) {
+    statusQuad("Somente a Liga pode importar listas.");
     return;
   }
+  const etapaId = ui.quadEtapa?.value || "";
+  const quadrilhaId = ui.quadSelect?.value || "";
+  if (!etapaId || !quadrilhaId) {
+    statusQuad("Selecione etapa e quadrilha.");
+    return;
+  }
+  const file = await pickFile(".xlsx,.xls,.csv");
+  if (!file) return;
 
   try {
-    statusAdmin("Importando lista da quadrilha...");
-    const rows = await readRowsFromAsset(fileEntry.path);
-    if (!rows.length) {
-      statusAdmin("Arquivo sem linhas validas.");
+    statusQuad("Lendo a planilha...");
+    const url = URL.createObjectURL(file);
+    let participantes;
+    try {
+      participantes = rowsToParticipantes(await readRowsFromAsset(url, file.name));
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+    if (!participantes.length) {
+      statusQuad("Nenhum participante encontrado na planilha.");
+      return;
+    }
+    if (participantes.length > 400) {
+      statusQuad("Lista grande demais: o limite e de 400 participantes por quadrilha.");
       return;
     }
 
-    const headers = Object.keys(rows[0]);
-    const cfg = state.index?.import_config || {};
-    const nomeHeader = inferHeader(headers, cfg.nome_candidates || ["nome"]);
-    const funcaoHeader = inferHeader(headers, cfg.funcao_candidates || ["funcao"]);
-    const docHeader = inferHeader(headers, cfg.documento_candidates || ["cpf"]);
-    const cidadeHeader = inferHeader(headers, cfg.cidade_candidates || ["cidade"]);
-
-    if (!nomeHeader) {
-      statusAdmin("Nao foi possivel identificar a coluna de nome.");
+    const ref = participantesRef(etapaId, quadrilhaId);
+    const atuais = await getDocs(ref);
+    const nomeQuadrilha = ui.quadSelect.selectedOptions[0]?.textContent || quadrilhaId;
+    const aviso = atuais.empty
+      ? `Importar ${participantes.length} participante(s) para ${nomeQuadrilha}?`
+      : `${nomeQuadrilha} ja tem ${atuais.size} participante(s). Substituir por ${participantes.length}?`;
+    if (!window.confirm(aviso)) {
+      statusQuad("Importacao cancelada.");
       return;
     }
 
-    let imported = 0;
-    for (const row of rows) {
-      const nome = String(row[nomeHeader] || "").trim();
-      if (!nome) continue;
-
-      const funcao = funcaoHeader ? String(row[funcaoHeader] || "").trim() : "";
-      const documento = docHeader ? String(row[docHeader] || "").trim() : "";
-      const cidadeEtapa = cidadeHeader ? String(row[cidadeHeader] || "").trim() : "";
-      const pid = slug(`${nome}-${documento || imported}`);
-
-      imported += 1;
+    // Primeiro grava os novos e só depois apaga quem saiu da lista.
+    const novosIds = new Set(participantes.map((p) => p.id));
+    const gravar = writeBatch(db);
+    participantes.forEach((p) => gravar.set(doc(ref, p.id), p));
+    await gravar.commit();
+    const saiu = atuais.docs.filter((d) => !novosIds.has(d.id));
+    for (let i = 0; i < saiu.length; i += 400) {
+      const apagar = writeBatch(db);
+      saiu.slice(i, i + 400).forEach((d) => apagar.delete(d.ref));
+      await apagar.commit();
     }
-
-    statusAdmin(`Lista validada em assets: ${imported} participante(s). Certificados prontos para download.`);
-    refreshQuadDownloadStatus();
+    statusQuad(`${participantes.length} participante(s) importados. Certificados prontos para gerar.`);
   } catch (err) {
     console.error("Erro ao importar lista:", err);
-    statusAdmin("Falha ao importar lista.");
+    statusQuad(
+      err?.code === "permission-denied"
+        ? "Sem permissao para importar. As regras novas do Firebase precisam estar publicadas."
+        : `Falha ao importar lista. ${err?.message || ""}`
+    );
   }
 }
 
@@ -461,15 +515,7 @@ async function fecharEtapa() {
   }
 
   try {
-    const etapa = getEtapaFromIndex(etapaId);
-    const fileEntry = (etapa?.arquivos || []).find((a) => (a.quadrilhaId || "") === quadrilhaId);
-    if (!fileEntry?.path) {
-      statusAdmin("Planilha da quadrilha nao encontrada no index de assets.");
-      return;
-    }
-
-    const rows = await readRowsFromAsset(fileEntry.path);
-    const total = rows.length;
+    const total = (await loadParticipantes(etapaId, quadrilhaId)).length;
     statusAdmin(
       total > 0
         ? `Certificados publicados para download (${total} participante(s)).`
@@ -629,41 +675,8 @@ async function gerarCertificadosZip() {
   try {
     statusQuad("Carregando certificados prontos...");
 
-    let participantes = [];
-
     const etapa = getEtapaFromIndex(etapaId);
-    const fileEntry = (etapa?.arquivos || []).find((a) => (a.quadrilhaId || "") === quadrilhaId);
-
-    if (!fileEntry?.path) {
-      statusQuad("Arquivo da quadrilha nao mapeado no index.");
-      return;
-    }
-
-    const rows = await readRowsFromAsset(fileEntry.path);
-    if (!rows.length) {
-      statusQuad("Arquivo sem linhas validas.");
-      return;
-    }
-
-    const headers = Object.keys(rows[0]);
-    const cfg = state.index?.import_config || {};
-    const nomeHeader = inferHeader(headers, cfg.nome_candidates || ["nome"]);
-    const funcaoHeader = inferHeader(headers, cfg.funcao_candidates || ["funcao"]);
-    const cidadeHeader = inferHeader(headers, cfg.cidade_candidates || ["cidade"]);
-
-    if (!nomeHeader) {
-      statusQuad("Nao foi possivel identificar a coluna de nome.");
-      return;
-    }
-
-    participantes = rows
-      .map((row, idx) => ({
-        id: slug(`${row[nomeHeader] || "participante"}-${idx}`),
-        nome: String(row[nomeHeader] || "").trim(),
-        funcao: funcaoHeader ? String(row[funcaoHeader] || "").trim() : "",
-        cidade: cidadeHeader ? String(row[cidadeHeader] || "").trim() : "",
-      }))
-      .filter((p) => p.nome);
+    const participantes = await loadParticipantes(etapaId, quadrilhaId);
 
     if (!participantes.length) {
       statusQuad("Nenhum participante apto para gerar certificado.");
@@ -751,7 +764,7 @@ function bindEvents() {
   ui.etapa?.addEventListener("change", setupSelects);
   ui.quadEtapa?.addEventListener("change", setupSelects);
   ui.quadSelect?.addEventListener("change", refreshQuadDownloadStatus);
-  ui.importBtn?.addEventListener("click", importListaAssets);
+  ui.importBtn?.addEventListener("click", importLista);
   ui.loadBtn?.addEventListener("click", loadPresencas);
   ui.saveBtn?.addEventListener("click", savePresencas);
   ui.fecharBtn?.addEventListener("click", fecharEtapa);

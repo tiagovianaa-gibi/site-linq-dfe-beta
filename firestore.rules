@@ -2,45 +2,82 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // ── Papéis ─────────────────────────────────────────────────────
+    // O papel vem de users/{e-mail}. Só conta com e-mail verificado conta:
+    // sem isso, alguém poderia se cadastrar com o e-mail de outra pessoa.
+    function hasEmail() {
+      return request.auth != null
+        && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function profile() {
+      return get(/databases/$(database)/documents/users/$(request.auth.token.email.lower())).data;
+    }
+    function hasRole(roles) {
+      return hasEmail() && profile().papel in roles;
+    }
+    function isLigaAdmin() {
+      return hasRole(['LIGA_ADMIN']);
+    }
+    function isNewsEditor() {
+      return hasRole(['LIGA_ADMIN', 'COMUNICACAO_ADMIN']);
+    }
+    function isQuadrilhaAdminOf(quadrilhaId) {
+      return hasRole(['QUADRILHA_ADMIN'])
+        && quadrilhaId is string
+        && quadrilhaId != ''
+        && profile().quadrilhaId == quadrilhaId;
+    }
+
     // ── Portal da Liga ─────────────────────────────────────────────
-    // Quadrilhas do portal: qualquer usuário autenticado lê, LIGA_ADMIN escreve via portal
+    // A Liga lê e altera tudo. A quadrilha só lê o que é dela.
     match /quadrilhas/{id} {
-      allow read: if request.auth != null;
-      allow write: if request.auth != null;
+      allow read: if isLigaAdmin() || isQuadrilhaAdminOf(id);
+      allow write: if isLigaAdmin();
     }
 
-    // Financeiro por quadrilha: acesso restrito a usuários autenticados do portal
     match /financeiro_quadrilha/{id} {
-      allow read, write: if request.auth != null;
+      allow read: if isLigaAdmin() || isQuadrilhaAdminOf(resource.data.quadrilhaId);
+      allow write: if isLigaAdmin();
     }
 
-    // Assembleias e presenças: acesso restrito a usuários autenticados do portal
+    match /documentos_quadrilha/{id} {
+      allow read: if isLigaAdmin() || isQuadrilhaAdminOf(resource.data.quadrilhaId);
+      allow write: if isLigaAdmin();
+    }
+
     match /assembleias/{id} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isLigaAdmin();
     }
     match /assembleias_presencas/{id} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isLigaAdmin();
     }
 
-    // Documentos por quadrilha: acesso restrito a usuários autenticados do portal
-    match /documentos_quadrilha/{id} {
-      allow read, write: if request.auth != null;
+    // Credenciamento: lista de participantes usada nos certificados.
+    match /etapas/{etapaId}/quadrilhas/{quadrilhaId}/{lista}/{id} {
+      allow read: if lista in ['participantes', 'presencas']
+        && (isLigaAdmin() || isQuadrilhaAdminOf(quadrilhaId));
+      allow write: if lista in ['participantes', 'presencas'] && isLigaAdmin();
     }
 
-    // Portal users: only the user themselves or an admin Cloud Function
+    // Usuários do portal: cada um lê o próprio cadastro. Papel e quadrilha só a
+    // Liga altera; o próprio usuário só marca que trocou a senha.
     match /users/{docId} {
-      allow read: if request.auth != null &&
-        (request.auth.uid == docId || request.auth.token.email == docId ||
-         get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.papel == "LIGA_ADMIN");
-      allow write: if request.auth != null &&
-        (request.auth.uid == docId || request.auth.token.email == docId ||
-         get(/databases/$(database)/documents/users/$(request.auth.token.email)).data.papel == "LIGA_ADMIN");
+      function isSelf() {
+        return request.auth != null
+          && (request.auth.uid == docId || (hasEmail() && request.auth.token.email.lower() == docId.lower()));
+      }
+      allow read: if isSelf() || isLigaAdmin();
+      allow create, delete: if isLigaAdmin();
+      allow update: if isLigaAdmin()
+        || (isSelf() && request.resource.data.diff(resource.data).affectedKeys()
+              .hasOnly(['mustChangePassword', 'passwordChangedAt']));
     }
 
-    // Noticias: public read, write only for authenticated users (portal admin)
+    // Notícias: o público lê só as publicadas.
     match /noticias/{docId} {
-      allow read: if true;
-      allow write: if request.auth != null;
+      allow read: if resource.data.status == 'publicada' || isNewsEditor();
+      allow write: if isNewsEditor();
     }
 
     // ── Fantasy Junino ─────────────────────────────────────────────
@@ -74,16 +111,16 @@ service cloud.firestore {
     }
 
     // ── Palpites Juninos ───────────────────────────────────────────
-    // Config do mercado: qualquer auth lê, qualquer auth escreve (admin page)
+    // Config do mercado: qualquer auth lê, só a Liga escreve (admin page)
     match /palpite_config/{id} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null;
+      allow write: if isLigaAdmin();
     }
 
     // Perfis dos apostadores: qualquer auth lê (ranking), owner escreve
     match /palpite_users/{uid} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow write: if (request.auth != null && request.auth.uid == uid) || isLigaAdmin();
     }
 
     // Palpites: qualquer auth lê (ranking + collectionGroup), owner escreve
@@ -103,19 +140,19 @@ service cloud.firestore {
     // Perfis — histórico de Arriúnas (subcollection)
     match /palpite_users/{uid}/arriunaHistory/{id} {
       allow read:  if request.auth != null && request.auth.uid == uid;
-      allow write: if request.auth != null && request.auth.uid == uid;
+      allow write: if (request.auth != null && request.auth.uid == uid) || isLigaAdmin();
     }
 
-    // Resultados: qualquer auth lê, qualquer auth escreve (admin page)
+    // Resultados: qualquer auth lê, só a Liga escreve (admin page)
     match /palpite_results/{id} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null;
+      allow write: if isLigaAdmin();
     }
 
-    // Guard de distribuições: qualquer auth lê, qualquer auth escreve (admin page)
+    // Guard de distribuições: qualquer auth lê, só a Liga escreve (admin page)
     match /palpite_distributions/{id} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null;
+      allow write: if isLigaAdmin();
     }
 
     // Palpite Junino: owner lê/escreve seus palpites
@@ -128,22 +165,28 @@ service cloud.firestore {
       allow write: if request.auth != null && request.auth.uid == uid;
     }
 
-    // Resultados Junino: qualquer auth lê, qualquer auth escreve (admin page)
+    // Resultados Junino: qualquer auth lê, só a Liga escreve (admin page)
     match /junino_results/{id} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null;
+      allow write: if isLigaAdmin();
     }
 
     // Cards — catálogo público para autenticados
     match /cards/{cardId} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null; // seed via admin page
+      allow write: if isLigaAdmin(); // seed via admin page
     }
 
     // Contadores de serial dos cards
     match /cardSerials/{cardId} {
       allow read:  if request.auth != null;
-      allow write: if request.auth != null;
+      // A compra de um card avança o contador em 1.
+      allow create: if request.auth != null
+        && request.resource.data.keys().hasOnly(['nextSerial'])
+        && request.resource.data.nextSerial == 2;
+      allow update: if request.auth != null
+        && request.resource.data.keys().hasOnly(['nextSerial'])
+        && request.resource.data.nextSerial == resource.data.nextSerial + 1;
     }
 
     // Cards do usuário

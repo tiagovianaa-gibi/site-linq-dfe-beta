@@ -2147,7 +2147,7 @@ function entryOpenHist(){
     <div class="sph3" id="ranking-spot-title">CARREGANDO…</div>
     <div class="spp" id="ranking-spot-desc"></div>
   </div></div>
-  <div class="ib">📌 Etapas e médias verificadas das planilhas 2022–2025. A <strong>Média Real</strong> é a média aritmética simples — todas as temporadas e grupos com peso igual.</div>
+  <div class="ib">📌 Etapas e médias verificadas das planilhas 2022–2026. A <strong>Média Real</strong> é a média aritmética simples — todas as temporadas e grupos com peso igual.</div>
   <div class="sh"><div class="st" id="r-title">DESEMPENHO · FILIADAS LINQDFE</div><div class="sb sb-g" id="r-badge" title="Dados consolidados das planilhas oficiais de 2022 a 2026">2022–2026 VERIFICADO</div></div>
   <div class="fb" style="margin-bottom:8px">
     <span class="fl">Ano:</span>
@@ -2271,7 +2271,7 @@ function entryOpenHist(){
   </div>
   <div id="tgrid" class="tg"></div>
   <div id="tgrid-bump">
-    <div class="sh" style="margin-top:24px"><div class="st">TRAJETÓRIA DE POSIÇÕES</div><div class="sb">2022–2025</div></div>
+    <div class="sh" style="margin-top:24px"><div class="st">TRAJETÓRIA DE POSIÇÕES</div><div class="sb">2022–2026</div></div>
     <div class="chart-grid-2">
       <div class="chart-box">
         <div class="chart-title"><span>ESPECIAL · COLOCAÇÃO POR ANO</span></div>
@@ -2447,8 +2447,40 @@ const ALL_DATA=[...DATA,...DATA_HIST];
 })();
 
 
+// Classificação oficial da Liga, do 1º ao último (penalidades e desempates incluídos).
+// Fontes: data/historico_circuito.json (2022–2024) e as páginas das temporadas 2025 e 2026.
+// Ao fechar uma temporada, acrescente a linha dela aqui. A média serve só para análise.
+const OFFICIAL_ORDER={
+  "2022|ESP":"si-bobia-a-gente-pimba formiga-da-roca paixao-cangaco arroxa-o-no sabugo-de-milho rasga-o-fole ribulico arraia-dos-matutos amor-junino sanfona-lascada xamegar xem-nhem-nhem pula-fogueira xique-xique",
+  "2022|ACE":"elite-do-cerrado eita-bagaceira pinga-em-mim chinelo-de-couro coisas-da-roca aquarela-nordestina matingueiros-do-sertao os-caboclos-do-sertao saca-rolha mala-veia espalha-brasa flor-do-mamulengo triscou-queimou caipiras-de-fe",
+  "2023|ESP":"formiga-da-roca arroxa-o-no ribulico sanfona-lascada arraia-dos-matutos rasga-o-fole amor-junino eita-bagaceira xamegar coisas-da-roca xem-nhem-nhem pinga-em-mim chinelo-de-couro os-caboclos-do-sertao matingueiros-do-sertao",
+  "2023|ACE":"mala-veia caipirada xique-xique fornalha vai-mas-nao-vai tico-tico-no-fuba oxente-vixe",
+  "2024|ESP":"arroxa-o-no formiga-da-roca ribulico xamegar mala-veia rasga-o-fole caipirada eita-bagaceira amor-junino arraia-dos-matutos pinga-em-mim coisas-da-roca fornalha xique-xique xem-nhem-nhem",
+  "2024|ACE":"vai-mas-nao-vai tico-tico-no-fuba espalha-brasa os-caboclos-do-sertao matingueiros-do-sertao chinelo-de-couro bambolea",
+  "2025|ESP":"arroxa-o-no formiga-da-roca ribulico rasga-o-fole caipirada pinga-em-mim xamegar vai-mas-nao-vai amor-junino mala-veia eita-bagaceira arraia-dos-matutos espalha-brasa coisas-da-roca tico-tico-no-fuba",
+  "2025|ACE":"junina-matulao chinelo-de-couro xique-xique os-caboclos-do-sertao fornalha matingueiros-do-sertao xem-nhem-nhem sol-de-maria tengo-lengo furacao",
+  "2026|ESP":"arroxa-o-no junina-matulao formiga-da-roca mala-veia amor-junino rasga-o-fole pinga-em-mim ribulico caipirada vai-mas-nao-vai arraia-dos-matutos eita-bagaceira chinelo-de-couro xique-xique xamegar",
+  "2026|ACE":"paixao-cangaco xem-nhem-nhem espalha-brasa tico-tico-no-fuba fornalha os-caboclos-do-sertao matingueiros-do-sertao arraia-chapeu-de-palha furacao coisas-da-roca tengo-lengo",
+};
+for(const k in OFFICIAL_ORDER)OFFICIAL_ORDER[k]=OFFICIAL_ORDER[k].split(' ');
+function getOfficialPos(q,year,group){
+  const i=(OFFICIAL_ORDER[`${year}|${group}`]||[]).indexOf(qSlug(q));
+  return i<0?null:i+1;
+}
+// Ordena pela posição oficial; sem ela (temporada ainda não fechada), pela média.
+function byOfficialPos(year,group){
+  return(a,b)=>(getOfficialPos(a.q,year,group)??99)-(getOfficialPos(b.q,year,group)??99)
+    ||b.m-a.m||dns(a.q).localeCompare(dns(b.q),'pt-BR',{sensitivity:'base'});
+}
+// Última colocação oficial da quadrilha no Circuito.
+function getLastOfficial(d){
+  const h=d.hist.filter(x=>x.g!=='DJ'&&x.pos!=null).sort((a,b)=>b.a-a.a)[0];
+  return h?{pos:h.pos,year:h.a,group:h.g==='ESP'?'Especial':'Acesso'}:null;
+}
+
 const TEMP=ALL_DATA.reduce((acc,d)=>{
   d.hist.forEach(h=>{
+    if(h.g==='DJ')return; // Distrito Junino não é temporada do Circuito
     const key=`${h.a}-${h.g==='ESP'?'Especial':'Acesso'}`;
     if(!acc[key])acc[key]=[];
     acc[key].push({p:h.pos,q:d.q,m:h.m,isHist:!d.g26});
@@ -2456,40 +2488,16 @@ const TEMP=ALL_DATA.reduce((acc,d)=>{
   return acc;
 },{});
 
-Object.values(TEMP).forEach(entries=>{
-  entries.sort((a,b)=>b.m-a.m||dns(a.q).localeCompare(dns(b.q),'pt-BR',{sensitivity:'base'}));
-  entries.forEach((entry,index)=>{entry.p=index+1;});
+Object.entries(TEMP).forEach(([key,entries])=>{
+  const [year,label]=key.split('-'),group=label==='Especial'?'ESP':'ACE';
+  entries.sort(byOfficialPos(year,group));
+  entries.forEach((entry,index)=>{entry.p=getOfficialPos(entry.q,year,group)??index+1;});
 });
 ALL_DATA.forEach(d=>{
   d.hist.forEach(h=>{
-    const key=`${h.a}-${h.g==='ESP'?'Especial':'Acesso'}`;
-    const pos=(TEMP[key]||[]).findIndex(entry=>entry.q===d.q);
-    if(pos!==-1)h.pos=pos+1;
-  });
-});
-const HIST_POS_FIXES={
-  "AMOR JUNINO|2023|ESP":7,
-  "CHINELO DE COURO|2024|ACE":6,
-  "RASGA O FOLE|2023|ESP":6,
-  "VAI MAS NÃO VAI|2023|ACE":5,
-  "XIQUE XIQUE|2022|ESP":14,
-  "XIQUE XIQUE|2023|ACE":3,
-  "ESPALHA BRASA|2024|ACE":3,
-  "FORNALHA|2023|ACE":4,
-  "MATINGUEIROS DO SERTÃO|2024|ACE":5,
-  "OS CABOCLOS DO SERTÃO|2024|ACE":4,
-  "TICO TICO NO FUBÁ|2023|ACE":6,
-  "TICO TICO NO FUBÁ|2024|ACE":2,
-  "XEM NHEM NHEM|2022|ESP":12,
-  "OXENTE VIXE|2023|ACE":7,
-  "PULA FOGUEIRA|2022|ESP":13,
-  "TRISCOU QUEIMOU|2022|ACE":13,
-  "FLOR DO MAMULENGO|2022|ACE":12,
-};
-ALL_DATA.forEach(d=>{
-  d.hist.forEach(h=>{
-    const key=`${d.q}|${h.a}|${h.g}`;
-    if(HIST_POS_FIXES[key])h.pos=HIST_POS_FIXES[key];
+    if(h.g==='DJ')return;
+    const entry=(TEMP[`${h.a}-${h.g==='ESP'?'Especial':'Acesso'}`]||[]).find(e=>e.q===d.q);
+    if(entry)h.pos=entry.p;
   });
 });
 const SEASON_QDATA=JSON.parse(`{"elite-do-cerrado|2022|ACE":{"m":9.975,"ani":9.958333,"cas":9.991667,"cor":9.925,"fig":9.991667,"mar":9.983333,"tri":10},"eita-bagaceira|2022|ACE":{"m":9.922222,"ani":9.95,"cas":9.975,"cor":9.816667,"fig":9.991667,"mar":9.95,"tri":9.991667},"pinga-em-mim|2022|ACE":{"m":9.897222,"ani":9.933333,"cas":9.9,"cor":9.741667,"fig":9.933333,"mar":9.891667,"tri":9.983333},"chinelo-de-couro|2022|ACE":{"m":9.888889,"ani":9.908333,"cas":9.875,"cor":9.85,"fig":9.983333,"mar":9.783333,"tri":9.975},"coisas-da-roca|2022|ACE":{"m":9.863889,"ani":9.775,"cas":9.866667,"cor":9.683333,"fig":9.916667,"mar":9.958333,"tri":9.983333},"aquarela-nordestina|2022|ACE":{"m":9.852778,"ani":9.908333,"cas":9.85,"cor":9.741667,"fig":9.908333,"mar":9.825,"tri":9.883333},"matingueiros-do-sertao|2022|ACE":{"m":9.751389,"ani":9.6,"cas":9.641667,"cor":9.525,"fig":9.95,"mar":9.816667,"tri":9.975},"os-caboclos-do-sertao|2022|ACE":{"m":9.711111,"ani":9.616667,"cas":9.75,"cor":9.641667,"fig":9.891667,"mar":9.683333,"tri":9.825},"saca-rolha|2022|ACE":{"m":9.665278,"ani":9.716667,"cas":9.583333,"cor":9.483333,"fig":9.716667,"mar":9.758333,"tri":9.775},"mala-veia|2022|ACE":{"m":9.618056,"ani":9.641667,"cas":9.8,"cor":9.575,"fig":9.741667,"mar":9.716667,"tri":9.875},"espalha-brasa|2022|ACE":{"m":9.536111,"ani":9.508333,"cas":9.583333,"cor":9.316667,"fig":9.666667,"mar":9.416667,"tri":9.741667},"triscou-queimou|2022|ACE":{"m":9.509259,"ani":9.355556,"cas":9.466667,"cor":9.322222,"fig":9.8,"mar":9.588889,"tri":9.577778},"flor-do-mamulengo|2022|ACE":{"m":9.425,"ani":9.275,"cas":9.575,"cor":9.1,"fig":9.616667,"mar":9.458333,"tri":9.708333},"mala-veia|2023|ACE":{"m":9.945556,"ani":9.926667,"cas":9.986667,"cor":9.846667,"fig":9.96,"mar":9.966667,"tri":9.986667},"caipirada|2023|ACE":{"m":9.92,"ani":9.9,"cas":9.933333,"cor":9.826667,"fig":9.98,"mar":9.893333,"tri":9.986667},"tico-tico-no-fuba|2023|ACE":{"m":9.86,"ani":9.97,"cas":9.83,"cor":9.77,"fig":9.89,"mar":9.77,"tri":9.95},"xique-xique|2023|ACE":{"m":9.855556,"ani":9.86,"cas":9.873333,"cor":9.7,"fig":9.92,"mar":9.88,"tri":9.966667},"fornalha|2023|ACE":{"m":9.841111,"ani":9.793333,"cas":9.853333,"cor":9.713333,"fig":9.926667,"mar":9.853333,"tri":9.92},"oxente-vixe|2023|ACE":{"m":9.743333,"ani":9.8,"cas":9.68,"cor":9.5,"fig":9.76,"mar":9.72,"tri":10},"vai-mas-nao-vai|2023|ACE":{"m":9.717778,"ani":9.693333,"cas":9.673333,"cor":9.593333,"fig":9.853333,"mar":9.706667,"tri":9.893333},"vai-mas-nao-vai|2024|ACE":{"m":9.876667,"ani":9.915,"cas":9.775,"cor":9.795,"fig":9.965,"mar":9.875,"tri":9.935},"chinelo-de-couro|2024|ACE":{"m":9.836667,"ani":9.84,"cas":9.78,"cor":9.773333,"fig":9.953333,"mar":9.793333,"tri":9.88},"tico-tico-no-fuba|2024|ACE":{"m":9.816667,"ani":9.835,"cas":9.76,"cor":9.735,"fig":9.84,"mar":9.85,"tri":9.905},"espalha-brasa|2024|ACE":{"m":9.775833,"ani":9.75,"cas":9.76,"cor":9.66,"fig":9.82,"mar":9.795,"tri":9.87},"os-caboclos-do-sertao|2024|ACE":{"m":9.773333,"ani":9.765,"cas":9.895,"cor":9.645,"fig":9.885,"mar":9.695,"tri":9.755},"matingueiros-do-sertao|2024|ACE":{"m":9.724167,"ani":9.63,"cas":9.635,"cor":9.585,"fig":9.835,"mar":9.825,"tri":9.835},"bambolea|2024|ACE":{"m":9.611111,"ani":9.613333,"cas":9.593333,"cor":9.52,"fig":9.64,"mar":9.666667,"tri":9.66},"junina-matulao|2025|ACE":{"m":9.955556,"ani":9.966667,"cas":9.944444,"cor":9.855556,"fig":10,"mar":9.966667,"tri":10},"chinelo-de-couro|2025|ACE":{"m":9.918519,"ani":9.977778,"cas":9.9,"cor":9.855556,"fig":9.955556,"mar":9.844444,"tri":9.977778},"xique-xique|2025|ACE":{"m":9.914815,"ani":9.933333,"cas":9.866667,"cor":9.811111,"fig":9.966667,"mar":9.944444,"tri":9.988889},"os-caboclos-do-sertao|2025|ACE":{"m":9.885185,"ani":9.866667,"cas":9.988889,"cor":9.777778,"fig":9.933333,"mar":9.866667,"tri":9.877778},"fornalha|2025|ACE":{"m":9.85,"ani":9.9,"cas":9.844444,"cor":9.7,"fig":9.922222,"mar":9.766667,"tri":9.966667},"matingueiros-do-sertao|2025|ACE":{"m":9.848148,"ani":9.777778,"cas":9.766667,"cor":9.766667,"fig":9.933333,"mar":9.922222,"tri":9.977778},"xem-nhem-nhem|2025|ACE":{"m":9.833333,"ani":9.866667,"cas":9.877778,"cor":9.755556,"fig":9.9,"mar":9.677778,"tri":9.922222},"sol-de-maria|2025|ACE":{"m":9.794444,"ani":9.744444,"cas":9.733333,"cor":9.644444,"fig":9.855556,"mar":9.833333,"tri":9.955556},"tengo-lengo|2025|ACE":{"m":9.753704,"ani":9.711111,"cas":9.766667,"cor":9.633333,"fig":9.8,"mar":9.722222,"tri":9.911111},"furacao|2025|ACE":{"m":9.594444,"ani":9.616667,"cas":9.566667,"cor":9.466667,"fig":9.516667,"mar":9.583333,"tri":9.85},"si-bobia-a-gente-pimba|2022|ESP":{"m":9.990278,"ani":10,"cas":9.991667,"cor":9.958333,"fig":10,"mar":9.991667,"tri":10},"formiga-da-roca|2022|ESP":{"m":9.986111,"ani":10,"cas":9.983333,"cor":9.966667,"fig":9.983333,"mar":9.983333,"tri":10},"paixao-cangaco|2022|ESP":{"m":9.961111,"ani":9.991667,"cas":9.933333,"cor":9.95,"fig":9.933333,"mar":9.991667,"tri":9.966667},"arroxa-o-no|2022|ESP":{"m":9.951389,"ani":9.958333,"cas":9.941667,"cor":9.9,"fig":9.941667,"mar":9.966667,"tri":10},"sabugo-de-milho|2022|ESP":{"m":9.9375,"ani":9.975,"cas":9.933333,"cor":9.933333,"fig":9.958333,"mar":9.858333,"tri":9.966667},"rasga-o-fole|2022|ESP":{"m":9.906944,"ani":9.866667,"cas":9.925,"cor":9.825,"fig":9.941667,"mar":9.9,"tri":9.983333},"ribulico|2022|ESP":{"m":9.902778,"ani":9.883333,"cas":9.841667,"cor":9.866667,"fig":9.916667,"mar":9.95,"tri":9.958333},"arraia-dos-matutos|2022|ESP":{"m":9.883333,"ani":9.875,"cas":9.875,"cor":9.825,"fig":9.9,"mar":9.9,"tri":9.941667},"amor-junino|2022|ESP":{"m":9.870833,"ani":9.858333,"cas":9.783333,"cor":9.825,"fig":9.941667,"mar":9.858333,"tri":9.958333},"sanfona-lascada|2022|ESP":{"m":9.858333,"ani":9.85,"cas":9.825,"cor":9.783333,"fig":9.966667,"mar":9.858333,"tri":9.991667},"xamegar|2022|ESP":{"m":9.840278,"ani":9.816667,"cas":9.808333,"cor":9.775,"fig":9.858333,"mar":9.875,"tri":9.95},"xique-xique|2022|ESP":{"m":9.816667,"ani":9.755556,"cas":9.855556,"cor":9.7,"fig":9.788889,"mar":9.877778,"tri":9.922222},"xem-nhem-nhem|2022|ESP":{"m":9.815278,"ani":9.766667,"cas":9.783333,"cor":9.75,"fig":9.891667,"mar":9.758333,"tri":9.941667},"pula-fogueira|2022|ESP":{"m":9.705556,"ani":9.766667,"cas":9.775,"cor":9.633333,"fig":9.866667,"mar":9.758333,"tri":9.85},"formiga-da-roca|2023|ESP":{"m":9.97963,"ani":10,"cas":9.977778,"cor":9.944444,"fig":10,"mar":9.955556,"tri":10},"arroxa-o-no|2023|ESP":{"m":9.966667,"ani":9.966667,"cas":10,"cor":9.877778,"fig":9.988889,"mar":9.966667,"tri":10},"ribulico|2023|ESP":{"m":9.946296,"ani":10,"cas":9.944444,"cor":9.822222,"fig":9.988889,"mar":9.977778,"tri":10},"sanfona-lascada|2023|ESP":{"m":9.912963,"ani":9.922222,"cas":9.922222,"cor":9.788889,"fig":9.977778,"mar":9.877778,"tri":9.988889},"arraia-dos-matutos|2023|ESP":{"m":9.909259,"ani":9.966667,"cas":9.866667,"cor":9.811111,"fig":9.933333,"mar":9.9,"tri":10},"rasga-o-fole|2023|ESP":{"m":9.903704,"ani":9.944444,"cas":9.888889,"cor":9.833333,"fig":9.955556,"mar":9.911111,"tri":9.955556},"amor-junino|2023|ESP":{"m":9.903704,"ani":9.888889,"cas":9.933333,"cor":9.755556,"fig":10,"mar":9.855556,"tri":9.988889},"eita-bagaceira|2023|ESP":{"m":9.9,"ani":9.922222,"cas":9.966667,"cor":9.744444,"fig":9.955556,"mar":9.833333,"tri":9.977778},"xamegar|2023|ESP":{"m":9.890741,"ani":9.977778,"cas":9.877778,"cor":9.733333,"fig":9.911111,"mar":9.855556,"tri":9.988889},"coisas-da-roca|2023|ESP":{"m":9.864815,"ani":9.866667,"cas":9.877778,"cor":9.7,"fig":9.877778,"mar":9.877778,"tri":9.988889},"xem-nhem-nhem|2023|ESP":{"m":9.864815,"ani":9.866667,"cas":9.944444,"cor":9.722222,"fig":9.911111,"mar":9.8,"tri":9.988889},"pinga-em-mim|2023|ESP":{"m":9.857407,"ani":9.888889,"cas":9.8,"cor":9.688889,"fig":9.955556,"mar":9.9,"tri":9.911111},"chinelo-de-couro|2023|ESP":{"m":9.825926,"ani":9.788889,"cas":9.733333,"cor":9.722222,"fig":9.988889,"mar":9.766667,"tri":9.955556},"os-caboclos-do-sertao|2023|ESP":{"m":9.809259,"ani":9.711111,"cas":9.811111,"cor":9.677778,"fig":9.933333,"mar":9.822222,"tri":9.966667},"matingueiros-do-sertao|2023|ESP":{"m":9.805556,"ani":9.688889,"cas":9.744444,"cor":9.6,"fig":9.933333,"mar":9.866667,"tri":10},"arroxa-o-no|2024|ESP":{"m":9.9893,"ani":10,"cas":9.9917,"cor":9.95,"fig":9.9917,"mar":9.9917,"tri":9.9417},"formiga-da-roca|2024|ESP":{"m":9.9893,"ani":10,"cas":10,"cor":9.95,"fig":10,"mar":9.9833,"tri":9.9333},"ribulico|2024|ESP":{"m":9.9631,"ani":9.975,"cas":9.925,"cor":9.875,"fig":10,"mar":9.975,"tri":9.9417},"xamegar|2024|ESP":{"m":9.9274,"ani":9.9333,"cas":9.9417,"cor":9.8583,"fig":9.95,"mar":9.9,"tri":9.9417},"mala-veia|2024|ESP":{"m":9.9036,"ani":9.8917,"cas":9.9417,"cor":9.8083,"fig":9.95,"mar":9.8417,"tri":9.8833},"rasga-o-fole|2024|ESP":{"m":9.9024,"ani":9.8917,"cas":9.8667,"cor":9.8333,"fig":9.9333,"mar":9.9167,"tri":10},"caipirada|2024|ESP":{"m":9.8976,"ani":9.9,"cas":9.9,"cor":9.8083,"fig":9.9167,"mar":9.9167,"tri":10},"eita-bagaceira|2024|ESP":{"m":9.8917,"ani":9.8417,"cas":9.9083,"cor":9.7917,"fig":9.925,"mar":9.9417,"tri":9.9167},"amor-junino|2024|ESP":{"m":9.8905,"ani":9.8917,"cas":9.8833,"cor":9.8167,"fig":9.925,"mar":9.8917,"tri":9.925},"arraia-dos-matutos|2024|ESP":{"m":9.8833,"ani":9.9167,"cas":9.8583,"cor":9.8333,"fig":9.9417,"mar":9.825,"tri":9.9667},"pinga-em-mim|2024|ESP":{"m":9.8798,"ani":9.8917,"cas":9.8667,"cor":9.775,"fig":9.9417,"mar":9.8167,"tri":9.9667},"coisas-da-roca|2024|ESP":{"m":9.8762,"ani":9.8167,"cas":9.9083,"cor":9.7333,"fig":9.9333,"mar":9.9167,"tri":10},"fornalha|2024|ESP":{"m":9.8381,"ani":9.8333,"cas":9.8667,"cor":9.7583,"fig":9.9,"mar":9.85,"tri":9.9833},"xique-xique|2024|ESP":{"m":9.7869,"ani":9.7417,"cas":9.75,"cor":9.6667,"fig":9.875,"mar":9.8,"tri":9.8333},"xem-nhem-nhem|2024|ESP":{"m":9.7333,"ani":9.7583,"cas":9.7417,"cor":9.675,"fig":9.8167,"mar":9.65,"tri":9.7833},"arroxa-o-no|2025|ESP":{"m":9.987302,"ani":10,"cas":9.977778,"cor":9.977778,"fig":10,"mar":9.988889,"tri":10},"formiga-da-roca|2025|ESP":{"m":9.987302,"ani":10,"cas":10,"cor":9.944444,"fig":9.988889,"mar":10,"tri":10},"ribulico|2025|ESP":{"m":9.974603,"ani":9.977778,"cas":9.922222,"cor":9.944444,"fig":10,"mar":10,"tri":10},"rasga-o-fole|2025|ESP":{"m":9.963492,"ani":9.988889,"cas":9.933333,"cor":9.888889,"fig":9.988889,"mar":9.944444,"tri":10},"caipirada|2025|ESP":{"m":9.95873,"ani":9.977778,"cas":10,"cor":9.844444,"fig":9.988889,"mar":9.955556,"tri":10},"pinga-em-mim|2025|ESP":{"m":9.947619,"ani":9.955556,"cas":9.933333,"cor":9.866667,"fig":10,"mar":9.966667,"tri":9.955556},"xamegar|2025|ESP":{"m":9.936508,"ani":9.977778,"cas":9.933333,"cor":9.844444,"fig":9.977778,"mar":9.911111,"tri":10},"vai-mas-nao-vai|2025|ESP":{"m":9.933333,"ani":9.966667,"cas":9.855556,"cor":9.866667,"fig":9.988889,"mar":9.933333,"tri":10},"amor-junino|2025|ESP":{"m":9.930159,"ani":9.966667,"cas":9.911111,"cor":9.844444,"fig":9.977778,"mar":9.9,"tri":10},"mala-veia|2025|ESP":{"m":9.92381,"ani":9.977778,"cas":9.911111,"cor":9.844444,"fig":9.966667,"mar":9.911111,"tri":9.977778},"eita-bagaceira|2025|ESP":{"m":9.9,"ani":9.933333,"cas":9.888889,"cor":9.822222,"fig":9.988889,"mar":9.866667,"tri":9.911111},"arraia-dos-matutos|2025|ESP":{"m":9.877778,"ani":9.922222,"cas":9.8,"cor":9.811111,"fig":9.911111,"mar":9.855556,"tri":9.977778},"espalha-brasa|2025|ESP":{"m":9.877778,"ani":9.855556,"cas":9.9,"cor":9.766667,"fig":9.944444,"mar":9.833333,"tri":9.977778},"coisas-da-roca|2025|ESP":{"m":9.871429,"ani":9.877778,"cas":9.822222,"cor":9.777778,"fig":9.944444,"mar":9.877778,"tri":9.955556},"tico-tico-no-fuba|2025|ESP":{"m":9.849206,"ani":9.833333,"cas":9.811111,"cor":9.777778,"fig":9.877778,"mar":9.822222,"tri":9.977778},"arroxa-o-no|2025|DJ":{"m":9.998701,"cor":9.990909,"mar":10,"ani":10,"fig":10,"cas":10,"tri":10},"formiga-da-roca|2025|DJ":{"m":9.993506,"cor":9.954545,"mar":10,"ani":10,"fig":10,"cas":10,"tri":10},"rasga-o-fole|2025|DJ":{"m":9.976623,"cor":9.918182,"mar":9.990909,"ani":9.990909,"fig":9.972727,"cas":9.963636,"tri":10},"junina-matulao|2025|DJ":{"m":9.972727,"cor":9.890909,"mar":9.972727,"ani":9.990909,"fig":9.990909,"cas":9.990909,"tri":9.990909},"ribulico|2025|DJ":{"m":9.972727,"cor":9.936364,"mar":10,"ani":10,"fig":9.990909,"cas":9.881818,"tri":10},"mala-veia|2025|DJ":{"m":9.942857,"cor":9.836364,"mar":9.909091,"ani":9.954545,"fig":9.972727,"cas":9.936364,"tri":10},"vai-mas-nao-vai|2025|DJ":{"m":9.936364,"cor":9.863636,"mar":9.918182,"ani":9.981818,"fig":9.990909,"cas":9.818182,"tri":10},"pinga-em-mim|2025|DJ":{"m":9.932468,"cor":9.836364,"mar":9.927273,"ani":9.927273,"fig":9.981818,"cas":9.918182,"tri":9.981818},"chinelo-de-couro|2025|DJ":{"m":9.924675,"cor":9.845455,"mar":9.9,"ani":10,"fig":9.936364,"cas":9.827273,"tri":10},"eita-bagaceira|2025|DJ":{"m":9.912987,"cor":9.818182,"mar":9.945455,"ani":9.918182,"fig":10,"cas":9.890909,"tri":9.890909},"xique-xique|2025|DJ":{"m":9.907792,"cor":9.727273,"mar":9.9,"ani":9.909091,"fig":9.963636,"cas":9.863636,"tri":10},"os-caboclos-do-sertao|2025|DJ":{"m":9.901299,"cor":9.781818,"mar":9.818182,"ani":9.9,"fig":9.927273,"cas":9.981818,"tri":9.981818},"caipirada|2025|DJ":{"m":9.892208,"cor":9.809091,"mar":9.854545,"ani":9.909091,"fig":9.881818,"cas":9.918182,"tri":9.972727},"xamegar|2025|DJ":{"m":9.884416,"cor":9.772727,"mar":9.872727,"ani":9.881818,"fig":9.981818,"cas":9.827273,"tri":9.963636},"amor-junino|2025|DJ":{"m":9.871429,"cor":9.736364,"mar":9.872727,"ani":9.945455,"fig":9.918182,"cas":9.818182,"tri":10},"fornalha|2025|DJ":{"m":9.862338,"cor":9.727273,"mar":9.845455,"ani":9.827273,"fig":9.845455,"cas":9.918182,"tri":10},"espalha-brasa|2025|DJ":{"m":9.851948,"cor":9.718182,"mar":9.827273,"ani":9.809091,"fig":9.9,"cas":9.827273,"tri":9.972727},"coisas-da-roca|2025|DJ":{"m":9.842857,"cor":9.672727,"mar":9.9,"ani":9.809091,"fig":9.890909,"cas":9.754545,"tri":9.972727},"xem-nhem-nhem|2025|DJ":{"m":9.828571,"cor":9.709091,"mar":9.718182,"ani":9.818182,"fig":9.963636,"cas":9.809091,"tri":9.927273},"arraia-dos-matutos|2025|DJ":{"m":9.816883,"cor":9.663636,"mar":9.809091,"ani":9.827273,"fig":9.927273,"cas":9.718182,"tri":9.954545},"tico-tico-no-fuba|2025|DJ":{"m":9.794805,"cor":9.718182,"mar":9.7,"ani":9.881818,"fig":9.854545,"cas":9.727273,"tri":9.972727},"matingueiros-do-sertao|2025|DJ":{"m":9.793506,"cor":9.663636,"mar":9.881818,"ani":9.772727,"fig":9.881818,"cas":9.654545,"tri":9.9},"furacao|2025|DJ":{"m":9.583117,"cor":9.454545,"mar":9.536364,"ani":9.536364,"fig":9.663636,"cas":9.463636,"tri":9.8},"tengo-lengo|2025|DJ":{"m":9.657143,"cor":9.4875,"mar":9.6375,"ani":9.5625,"fig":9.6625,"cas":9.65,"tri":9.85},"sol-de-maria|2025|DJ":{"m":9.714286,"cor":9.433333,"mar":9.733333,"ani":9.633333,"fig":9.733333,"cas":9.733333,"tri":9.933333},"amor-junino|2026|ESP":{"m":9.944444,"cor":9.8444,"mar":9.9556,"ani":9.9889,"fig":9.9667,"cas":9.9222,"tri":9.9889},"arraia-dos-matutos|2026|ESP":{"m":9.881481,"cor":9.7333,"mar":9.8778,"ani":9.9000,"fig":9.9222,"cas":9.8778,"tri":9.9778},"arroxa-o-no|2026|ESP":{"m":9.990741,"cor":9.9556,"mar":10,"ani":10,"fig":10,"cas":9.9889,"tri":10},"caipirada|2026|ESP":{"m":9.900000,"cor":9.7444,"mar":9.9111,"ani":9.8778,"fig":9.9333,"cas":9.9444,"tri":9.9889},"chinelo-de-couro|2026|ESP":{"m":9.833333,"cor":9.7556,"mar":9.8333,"ani":9.8444,"fig":9.8889,"cas":9.7667,"tri":9.9111},"eita-bagaceira|2026|ESP":{"m":9.835185,"cor":9.6778,"mar":9.8889,"ani":9.8333,"fig":9.8778,"cas":9.8667,"tri":9.8667},"formiga-da-roca|2026|ESP":{"m":9.970370,"cor":9.8778,"mar":10,"ani":9.9778,"fig":9.9778,"cas":9.9889,"tri":10},"junina-matulao|2026|ESP":{"m":9.974074,"cor":9.9667,"mar":9.9556,"ani":9.9778,"fig":9.9889,"cas":9.9556,"tri":10},"mala-veia|2026|ESP":{"m":9.950000,"cor":9.8444,"mar":9.9556,"ani":9.9778,"fig":9.9889,"cas":9.9333,"tri":10},"pinga-em-mim|2026|ESP":{"m":9.935185,"cor":9.8333,"mar":9.9778,"ani":9.9667,"fig":9.9667,"cas":9.8889,"tri":9.9778},"rasga-o-fole|2026|ESP":{"m":9.935185,"cor":9.8778,"mar":10,"ani":9.9778,"fig":9.9556,"cas":9.8556,"tri":9.9667},"ribulico|2026|ESP":{"m":9.907407,"cor":9.8111,"mar":9.9222,"ani":9.9000,"fig":9.9667,"cas":9.8667,"tri":9.9778},"vai-mas-nao-vai|2026|ESP":{"m":9.888889,"cor":9.8000,"mar":9.8778,"ani":9.8889,"fig":9.9222,"cas":9.8444,"tri":10},"xamegar|2026|ESP":{"m":9.809259,"cor":9.6333,"mar":9.7333,"ani":9.8222,"fig":9.9222,"cas":9.8000,"tri":9.9444},"xique-xique|2026|ESP":{"m":9.825926,"cor":9.6444,"mar":9.8111,"ani":9.8444,"fig":9.8333,"cas":9.8556,"tri":9.9667},"arraia-chapeu-de-palha|2026|ACE":{"m":9.862963,"cor":9.7778,"mar":9.8444,"ani":9.8667,"fig":9.9111,"cas":9.8667,"tri":9.9111},"coisas-da-roca|2026|ACE":{"m":9.950000,"cor":9.8833,"mar":9.9667,"ani":9.9500,"fig":9.9667,"cas":9.9333,"tri":10},"espalha-brasa|2026|ACE":{"m":9.944444,"cor":9.8889,"mar":9.9444,"ani":9.9444,"fig":10,"cas":9.9222,"tri":9.9889},"fornalha|2026|ACE":{"m":9.933333,"cor":9.8222,"mar":10,"ani":9.9333,"fig":9.9667,"cas":9.8889,"tri":10},"furacao|2026|ACE":{"m":9.740741,"cor":9.6000,"mar":9.7222,"ani":9.7000,"fig":9.8333,"cas":9.7556,"tri":9.9111},"matingueiros-do-sertao|2026|ACE":{"m":9.903704,"cor":9.8222,"mar":9.9333,"ani":9.9111,"fig":9.9222,"cas":9.8444,"tri":9.9889},"os-caboclos-do-sertao|2026|ACE":{"m":9.933333,"cor":9.8778,"mar":9.8889,"ani":9.9333,"fig":9.9444,"cas":9.9778,"tri":9.9778},"paixao-cangaco|2026|ACE":{"m":9.972222,"cor":9.9222,"mar":9.9778,"ani":10,"fig":10,"cas":9.9889,"tri":10},"tengo-lengo|2026|ACE":{"m":9.533333,"cor":9.7000,"mar":9.7667,"ani":9.7667,"fig":9.9000,"cas":9.7833,"tri":9.9500},"tico-tico-no-fuba|2026|ACE":{"m":9.935185,"cor":9.9222,"mar":9.9000,"ani":9.9556,"fig":9.9778,"cas":9.9111,"tri":9.9444},"xem-nhem-nhem|2026|ACE":{"m":9.970370,"cor":9.9444,"mar":9.9778,"ani":9.9778,"fig":9.9778,"cas":9.9556,"tri":9.9889}}`);
@@ -2507,7 +2515,8 @@ function getYearRankings(year,group){
   return Object.entries(SEASON_QDATA)
     .filter(([k])=>k.endsWith(sfx))
     .map(([k,v])=>({q:SLUG_TO_NAME[k.split('|')[0]]||k.split('|')[0],...v}))
-    .sort((a,b)=>b.m-a.m||(dns(a.q).localeCompare(dns(b.q),'pt-BR',{sensitivity:'base'})));
+    .sort(byOfficialPos(year,group))
+    .map((x,i)=>({...x,pos:getOfficialPos(x.q,year,group)??i+1}));
 }
 function getYearBestPerQuesito(year){
   const all=[];
@@ -2584,7 +2593,7 @@ const QMEDIA_LEGACY={
   "PINGA EM MIM":{photo:"/assets/fotos-quadrilhas/pinga-em-mim-capa.jpg",logo:"/assets/logos-quadrilhas/pinga-em-mim-logo.png"},
   "RASGA O FOLE":{photo:"/assets/fotos-quadrilhas/rasga-o-fole-capa.jpg",logo:"/assets/logos-quadrilhas/rasga-o-fole-logo.png"},
   "RIBULIÃ‡O":{photo:"/assets/fotos-quadrilhas/ribulico-capa.jpg",logo:"/assets/logos-quadrilhas/ribulico-logo.png"},
-  "SOL DE MARIA":{photo:"/assets/fotos-quadrilhas/sol-de-maria-capa.jpg",logo:"/assets/logos-quadrilhas/sol-de-maria-logo.png"},
+  "SOL DE MARIA":{photo:"",logo:"/assets/logos-quadrilhas/sol-de-maria-logo.png"},
   "TENGO LENGO":{photo:"/assets/fotos-quadrilhas/tengo-lengo-capa.jpg",logo:"/assets/logos-quadrilhas/tengo-lengo-logo.png"},
   "TICO TICO NO FUBÃ":{photo:"/assets/fotos-quadrilhas/tico-tico-no-fuba-capa.jpg",logo:"/assets/logos-quadrilhas/tico-tico-no-fuba-logo.png"},
   "VAI MAS NÃƒO VAI":{photo:"/assets/fotos-quadrilhas/vai-mas-nao-vai-capa.jpg",logo:"/assets/logos-quadrilhas/vai-mas-nao-vai-logo.jpeg"},
@@ -2609,6 +2618,8 @@ function getRankInfo_legacy(d){
   return{ligaPos,posGrupo,medal};
 }
 function coverStyle(photo){
+  // Cartões usam a miniatura; a ficha aberta usa a foto inteira.
+  photo=(photo||'').replace('fotos-quadrilhas/','fotos-quadrilhas/mini/');
   return photo?`style="background-image:linear-gradient(180deg,rgba(13,27,42,.10) 0%,rgba(13,27,42,.24) 40%,rgba(13,27,42,.44) 100%),url('${photo}');"`:'';
 }
 function heroStyle(photo){
@@ -2636,7 +2647,7 @@ const QMEDIA_SLUG={
   "pinga-em-mim":{photo:"/assets/fotos-quadrilhas/pinga-em-mim-capa.jpg",logo:"/assets/logos-quadrilhas/pinga-em-mim-logo.png"},
   "rasga-o-fole":{photo:"/assets/fotos-quadrilhas/rasga-o-fole-capa.jpg",logo:"/assets/logos-quadrilhas/rasga-o-fole-logo.png"},
   "ribulico":{photo:"/assets/fotos-quadrilhas/ribulico-capa.jpg",logo:"/assets/logos-quadrilhas/ribulico-logo.png"},
-  "sol-de-maria":{photo:"/assets/fotos-quadrilhas/sol-de-maria-capa.jpg",logo:"/assets/logos-quadrilhas/sol-de-maria-logo.png"},
+  "sol-de-maria":{photo:"",logo:"/assets/logos-quadrilhas/sol-de-maria-logo.png"},
   "tengo-lengo":{photo:"/assets/fotos-quadrilhas/tengo-lengo-capa.jpg",logo:"/assets/logos-quadrilhas/tengo-lengo-logo.png"},
   "tico-tico-no-fuba":{photo:"/assets/fotos-quadrilhas/tico-tico-no-fuba-capa.jpg",logo:"/assets/logos-quadrilhas/tico-tico-no-fuba-logo.png"},
   "vai-mas-nao-vai":{photo:"/assets/fotos-quadrilhas/vai-mas-nao-vai-capa.jpg",logo:"/assets/logos-quadrilhas/vai-mas-nao-vai-logo.jpeg"},
@@ -2776,18 +2787,16 @@ function getSeasonRangeLabel(hist){
   if(!years.length)return'—';
   return years.length===1?String(years[0]):`${years[0]}–${years[years.length-1]}`;
 }
-// Returns rank (1-based) of qname in that year/group from SEASON_QDATA sorted by score desc.
-// Avoids relying on hist[].pos which may be incorrect for 2025.
+// Posição oficial (a partir de 1) da quadrilha naquele ano e grupo.
 function getSznRank(qname,year,grp){
-  const yk=`|${year}|${grp}`;
-  const pool=Object.entries(SEASON_QDATA)
-    .filter(([k])=>k.endsWith(yk))
-    .map(([k,v])=>({q:SLUG_TO_NAME[k.split('|')[0]]||k.split('|')[0],m:v.m}))
-    .sort((a,b)=>b.m-a.m);
-  const idx=pool.findIndex(x=>x.q===qname);
-  return idx>=0?{pos:idx+1,total:pool.length}:null;
+  const pool=getYearRankings(year,grp);
+  const entry=pool.find(x=>x.q===qname);
+  return entry?{pos:entry.pos,total:Math.max(pool.length,(OFFICIAL_ORDER[`${year}|${grp}`]||[]).length)}:null;
 }
 function getSeasonFieldSize(h){
+  if(h.g==='DJ')return null;
+  const official=OFFICIAL_ORDER[`${h.a}|${h.g}`];
+  if(official)return official.length;
   const key=`${h.a}-${h.g==='ESP'?'Especial':'Acesso'}`;
   return (TEMP[key]||[]).length||null;
 }
@@ -3263,8 +3272,8 @@ function getAttrTags(d){
   if(!d.m){tags.push({label:'Estreante 2026',col:'var(--mut)',bg:'rgba(139,163,190,.12)'});return tags;}
   const histCircuit=circHistOnly(d.hist).slice().sort((a,b)=>Number(a.a)-Number(b.a));
   const{ligaPos}=getRankInfo(d);
-  if(ligaPos===1) tags.push({label:'Líder da liga',col:'var(--gold)',bg:'rgba(245,166,35,.18)'});
-  else if(ligaPos&&ligaPos<=3) tags.push({label:'Top 3 geral',col:'var(--gold)',bg:'rgba(245,166,35,.10)'});
+  if(ligaPos===1) tags.push({label:'Maior média da liga',col:'var(--gold)',bg:'rgba(245,166,35,.18)'});
+  else if(ligaPos&&ligaPos<=3) tags.push({label:'Top 3 em média',col:'var(--gold)',bg:'rgba(245,166,35,.10)'});
   const bestQi=getBestQIndex(d);
   if(bestQi!==null){
     const pool=DATA.filter(x=>x[QKEYS[bestQi]]!=null).sort((a,b)=>b[QKEYS[bestQi]]-a[QKEYS[bestQi]]);
@@ -3421,7 +3430,7 @@ function setPSort(key,btn){
 function renderBumpGroupChart(ctxId,group){
   const canvas=document.getElementById(ctxId);
   if(!canvas) return null;
-  const years=[2022,2023,2024,2025];
+  const years=[2022,2023,2024,2025,2026];
   const allQ=ALL_DATA.filter(d=>d.hist.some(h=>h.g===group));
   const datasets=allQ.map(d=>{
     const pts=years.map(y=>{const h=d.hist.find(h2=>h2.a===y&&h2.g===group);return h?{x:y,y:h.pos}:null;}).filter(Boolean);
@@ -3439,7 +3448,7 @@ function renderBumpGroupChart(ctxId,group){
     options:{
       responsive:true,maintainAspectRatio:false,
       scales:{
-        x:{type:'linear',min:2021.7,max:2025.3,ticks:{stepSize:1,font:{size:10},color:'#8BA3BE',callback:v=>Number.isInteger(v)?String(v):''},grid:{color:'rgba(255,255,255,.05)'}},
+        x:{type:'linear',min:2021.7,max:2026.3,ticks:{stepSize:1,font:{size:10},color:'#8BA3BE',callback:v=>Number.isInteger(v)?String(v):''},grid:{color:'rgba(255,255,255,.05)'}},
         y:{reverse:true,min:.5,max:maxP+.5,ticks:{stepSize:1,font:{size:10},color:'#8BA3BE',callback:v=>Number.isInteger(v)?v+'°':''},grid:{color:'rgba(255,255,255,.06)'}},
       },
       plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y}°`}}},
@@ -3539,7 +3548,7 @@ function renderDistChart(data){
 function renderR(){
   if(rYear!=='todos'){renderRYear();return;}
   document.getElementById('r-title').textContent='DESEMPENHO · FILIADAS LINQDFE';
-  document.getElementById('r-badge').textContent='2022–2025 VERIFICADO';
+  document.getElementById('r-badge').textContent='2022–2026 VERIFICADO';
   document.getElementById('r-th-group').textContent='Grupo 2026';
   document.getElementById('r-th-etapas').textContent='Etapas';
   document.getElementById('r-th-media').textContent='Média Real';
@@ -3578,16 +3587,11 @@ function renderR(){
     const top=scored[0];
     const bestQi=getBestQIndex(top);
     const bestQ=bestQi!==null?QLBLS[bestQi]:'';
-    const etiq=rF==='todos'?`${top.e} etapas no circuito (2022–2025)`:`${top.e} etapas · Grupo ${top.g26} 2026`;
+    const etiq=rF==='todos'?`${top.e} etapas no circuito (2022–2026)`:`${top.e} etapas · Grupo ${top.g26} 2026`;
     document.getElementById('ranking-spot-title').textContent=`${dns(top.q)} · maior média${rF!=='todos'?' · '+rF:''}`;
     document.getElementById('ranking-spot-desc').innerHTML=`${etiq} · Média real <strong>${t2(top.m)}</strong>${bestQ?` · Melhor em ${bestQ}`:''}`;
   }
   let rankPos=0;
-  const zDangerAt=(rF==='Especial'&&scored.length>=4)?scored.length-2:null;
-  const zPromoAfter=(rF==='Acesso'&&scored.length>=4)?3:null;
-  let zInserted=false;
-  const dangerSep=`<tr class="zone-sep"><td colspan="6"><div class="zone-sep-inner zone-sep-dn"><span class="zone-sep-lbl">▼ Zona de rebaixamento · últimas 3 posições</span></div></td></tr>`;
-  const promoSep=`<tr class="zone-sep"><td colspan="6"><div class="zone-sep-inner zone-sep-up"><span class="zone-sep-lbl">▲ Zona de promoção · primeiras 3 posições acima</span></div></td></tr>`;
   document.getElementById('rb').innerHTML=d.flatMap(x=>{
     const hasScore=x.m!==null&&x.g26;
     const pos=hasScore?++rankPos:null;
@@ -3627,8 +3631,6 @@ function renderR(){
       <td><div class="sm" style="background:${mHeatBg(x.m)};color:${mHeatTxt(x.m)};border-radius:6px;padding:2px 8px;display:inline-block">${x.m!==null?t2(x.m):'—'}</div></td>
       <td><div class="qbs">${bars}</div></td>
     </tr>`;
-    if(!zInserted&&zDangerAt!==null&&pos===zDangerAt){zInserted=true;return[dangerSep,row];}
-    if(!zInserted&&zPromoAfter!==null&&pos===zPromoAfter+1){zInserted=true;return[promoSep,row];}
     return[row];
   }).join('');
   renderDistChart(scored);
@@ -3656,7 +3658,9 @@ function renderRYear(){
         entries.push({q,g:gLabel,et:histEntry?.et??0,...v});
       });
   });
-  entries.sort((a,b)=>b.m-a.m||(dns(a.q).localeCompare(dns(b.q),'pt-BR',{sensitivity:'base'})));
+  // Especial primeiro, depois Acesso, cada grupo na ordem oficial.
+  const gKey=x=>x.g==='Especial'?'ESP':'ACE';
+  entries.sort((a,b)=>a.g!==b.g?(a.g==='Especial'?-1:1):byOfficialPos(year,gKey(a))(a,b));
   const mVals=entries.map(x=>x.m).filter(Boolean);
   const mMin=mVals.length?Math.min(...mVals):9.5;
   const mMax=mVals.length?Math.max(...mVals):10;
@@ -3672,21 +3676,20 @@ function renderRYear(){
   if(entries.length>0){
     const top=entries[0];
     const bestQi=QKEYS.reduce((bi,k,i)=>top[k]>top[QKEYS[bi]]?i:bi,0);
-    document.getElementById('ranking-spot-title').textContent=`${dns(top.q)} · maior média em ${year}${rF!=='todos'?' · '+rF:''}`;
+    document.getElementById('ranking-spot-title').textContent=`${dns(top.q)} · campeã ${top.g} ${year}`;
     document.getElementById('ranking-spot-desc').innerHTML=`${top.g} · Média <strong>${t2(top.m)}</strong> · Melhor em ${QLBLS[bestQi]}`;
   }
   // Precompute expected rank by Média Real (all-time average) for circuit entries
   const mrExpMap={};
   const _circE=entries;
-  [..._circE].sort((a,b)=>{const aM=ALL_DATA.find(d=>d.q===a.q)?.m||0,bM=ALL_DATA.find(d=>d.q===b.q)?.m||0;return bM-aM;}).forEach((x,i)=>mrExpMap[x.q]=i+1);
-  let rankPos=0;
+  [..._circE].sort((a,b)=>{if(a.g!==b.g)return a.g==='Especial'?-1:1;const aM=ALL_DATA.find(d=>d.q===a.q)?.m||0,bM=ALL_DATA.find(d=>d.q===b.q)?.m||0;return bM-aM;}).forEach((x,i,all)=>mrExpMap[x.q]=i+1-all.findIndex(y=>y.g===x.g));
   const yDangerAt=(rF==='Especial'&&entries.length>=4)?entries.length-2:null;
   const yPromoAfter=(rF==='Acesso'&&entries.length>=4)?3:null;
   let yZInserted=false;
   const yDangerSep=`<tr class="zone-sep"><td colspan="6"><div class="zone-sep-inner zone-sep-dn"><span class="zone-sep-lbl">▼ Zona de rebaixamento · últimas 3 posições</span></div></td></tr>`;
   const yPromoSep=`<tr class="zone-sep"><td colspan="6"><div class="zone-sep-inner zone-sep-up"><span class="zone-sep-lbl">▲ Zona de promoção · primeiras 3 posições acima</span></div></td></tr>`;
   document.getElementById('rb').innerHTML=entries.flatMap(x=>{
-    const pos=++rankPos;
+    const pos=getOfficialPos(x.q,year,gKey(x))??entries.filter(e=>e.g===x.g).indexOf(x)+1;
     const pc=pos===1?'g':pos===2?'s':pos===3?'b':'';
     const gc=x.g==='Especial'?'te':'ta',gi=x.g==='Especial'?'⭐':'🔵';
     const bars=QKEYS.map((k,j)=>{
@@ -3739,7 +3742,7 @@ function renderYearCol(entries,group,year){
     </div></div>`;
   const tot=entries.length;
   const rows=entries.map((x,i)=>{
-    const pos=i+1,pc=pos===1?'g':pos===2?'s':pos===3?'b':'';
+    const pos=x.pos,pc=pos===1?'g':pos===2?'s':pos===3?'b':'';
     const arrow=(pos<=3&&group==='ACE')?'<span class="yr-arrow up"> ▲</span>'
                :(pos>tot-3&&group==='ESP'&&tot>=8)?'<span class="yr-arrow dn"> ▼</span>':'';
     const bars=QKEYS.map((k,j)=>{const v=x[k];if(!v)return'';const p=((v-9.5)/0.5)*100;
@@ -3772,10 +3775,10 @@ function renderT(){
     const keys=Object.keys(TEMP).sort();
     const colsHtml=keys.map(k=>{
       const[y,gr]=k.split('-'),tc=gr==='Especial'?'te':'ta';
-      const entries=[...(TEMP[k]||[])].sort((a,b)=>{if(b.m!==a.m)return b.m-a.m;return dns(a.q).localeCompare(dns(b.q),'pt-BR',{sensitivity:'base'});});
+      const entries=TEMP[k]||[]; // já na ordem oficial
       const tot=entries.length;
       const rows=entries.map((x,i)=>{
-        const pos=i+1,pc=pos===1?'g':pos===2?'s':pos===3?'b':'';
+        const pos=x.p,pc=pos===1?'g':pos===2?'s':pos===3?'b':'';
         const up=pos<=3&&gr==='Acesso'?'<span style="color:var(--green);font-size:9px"> ↑</span>':'';
         const dn=pos>=tot-2&&gr==='Especial'&&tot>=10?'<span style="color:var(--red);font-size:9px"> ↓</span>':'';
         const histTag=x.isHist?'<span style="font-size:8px;color:var(--mut);margin-left:4px">📚</span>':'';
@@ -3913,7 +3916,7 @@ function buildNarrative(d){
   const g=d.g26;
   const ligaPos=[...getActiveData()].filter(x=>x.m).sort((a,b)=>b.m-a.m).findIndex(x=>x.q===d.q)+1;
   let txt=`<strong>${nm}</strong> tem <strong>${seasonCount} temporada${seasonCount>1?'s':''} registrada${seasonCount>1?'s':''} no recorte ${seasonRange}</strong>, com um total de <strong>${d.e} etapas válidas</strong>. `;
-  txt+=ligaPos?`Ocupa a <strong>${ligaPos}ª posição geral</strong> entre as filiadas, com média real consolidada de <strong>${t2(d.m)}</strong>. `:`Média real consolidada de <strong>${t2(d.m)}</strong>. `;
+  txt+=ligaPos?`Tem a <strong>${ligaPos}ª maior média</strong> entre as filiadas, com média real consolidada de <strong>${t2(d.m)}</strong>. `:`Média real consolidada de <strong>${t2(d.m)}</strong>. `;
   txt+=`Seu ponto mais forte é a <strong>${QLBLS[bestQi]}</strong> (${t2(qvals[bestQi])}), enquanto a <strong>${QLBLS[worstQi]}</strong> (${t2(qvals[worstQi])}) oferece maior espaço de desenvolvimento. `;
   if(hist.length>1){
     if(trend>0.02) txt+=`A <strong>trajetória é de crescimento consistente</strong>: saiu de ${t2(hist[0].m)} em ${hist[0].a} para ${t2(hist[hist.length-1].m)} em ${hist[hist.length-1].a}. `;
@@ -3991,6 +3994,7 @@ function renderQP(){
   const seasonRange=getSeasonRangeLabel(d.hist);
   const media=getQuadrilhaMedia(d.q);
   const {ligaPos,posGrupo,medal}=getRankInfo(d);
+  const lastOff=getLastOfficial(d);
   const bestSzn=histCircuit.length>0?histCircuit.reduce((b,h)=>h.m>b.m?h:b,histCircuit[0]):null;
   const benchmark=getBenchmarkContext(d,benchmarkVal);
   const groupAvg=benchmark.avg;
@@ -4011,7 +4015,7 @@ function renderQP(){
   const profileValues=qvals.filter(v=>v!=null);
   const profileAmplitude=profileValues.length?Math.max(...profileValues)-Math.min(...profileValues):0;
   const benchmarkCards=BENCHMARK_REFS.map(ref=>buildReferenceBenchCard(d,ref)).join('')+(cmp?buildComparatorBenchCard(d,cmp):'');
-  const sameGroupNote=d.g26&&posGrupo?`${posGrupo}º no ${d.g26}`:'Sem grupo ativo em 2026';
+  const sameGroupNote=d.g26&&posGrupo?`${posGrupo}ª média do ${d.g26}`:'Sem grupo ativo em 2026';
   const compareDiff=cmp&&d.m!=null&&cmp.m!=null?d.m-cmp.m:null;
   const compareQDiffs=cmp?QKEYS.map((k,i)=>({label:QLBLS[i],delta:d[k]!=null&&cmp[k]!=null?d[k]-cmp[k]:null})).filter(x=>x.delta!=null):[];
   const compareWins=compareQDiffs.filter(x=>x.delta>.001).length;
@@ -4178,8 +4182,8 @@ function renderQP(){
     <div class="qp-hero-stats">
       <div class="qp-hs"><div class="qp-hs-n">${d.e}</div><div class="qp-hs-l">Etapas Totais</div></div>
       <div class="qp-hs"><div class="qp-hs-n">${seasonCount}</div><div class="qp-hs-l">Temp. (${seasonRange})</div></div>
-      <div class="qp-hs"><div class="qp-hs-n">${ligaPos?`${ligaPos}°`:'—'}</div><div class="qp-hs-l">Rank Geral</div></div>
-      <div class="qp-hs"><div class="qp-hs-n">${posGrupo?`${posGrupo}°`:'—'}</div><div class="qp-hs-l">${g?`Rank ${g}`:'Sem grupo 2026'}</div></div>
+      <div class="qp-hs"><div class="qp-hs-n">${ligaPos?`${ligaPos}°`:'—'}</div><div class="qp-hs-l">Posição por média</div></div>
+      <div class="qp-hs"><div class="qp-hs-n">${lastOff?`${lastOff.pos}°`:'—'}</div><div class="qp-hs-l">${lastOff?`${lastOff.group} ${lastOff.year}`:'Sem colocação'}</div></div>
       <div class="qp-hs"><div class="qp-hs-n" style="font-size:16px">${bestQi!==null?QLBLS[bestQi].split(' ')[0]:'—'}</div><div class="qp-hs-l">Melhor Quesito</div></div>
       ${bestSzn?`<div class="qp-hs"><div class="qp-hs-n" style="font-size:22px">${bestSzn.a}</div><div class="qp-hs-l">Melhor Temporada (${t2(bestSzn.m)})</div></div>`:''}
     </div>
@@ -4231,12 +4235,12 @@ function renderQP(){
           <div class="qp-metric-note">${cmp?`${compareLosses} perdas diretas`:d.g26?`${sameGroupNote}`:'Sem grupo ativo'}</div>
         </div>
         <div class="qp-metric">
-          <div class="qp-metric-label">${cmp?'Maior frente':'Rank no grupo'}</div>
+          <div class="qp-metric-label">${cmp?'Maior frente':'Posição por média no grupo'}</div>
           <div class="qp-metric-value ${cmp?`qp-delta ${getValueDeltaClass(compareExtremes.best?.delta??0)}`:''}">${cmp?(compareExtremes.best?fmtDelta(compareExtremes.best.delta):'—'):(posGrupo?`${posGrupo}°`:'—')}</div>
           <div class="qp-metric-note">${cmp?(compareExtremes.best?.label||'Sem dados'):(d.g26?`${d.g26}`:'Sem grupo 2026')}</div>
         </div>
         <div class="qp-metric">
-          <div class="qp-metric-label">${cmp?'Maior gap':'Rank na liga'}</div>
+          <div class="qp-metric-label">${cmp?'Maior gap':'Posição por média na liga'}</div>
           <div class="qp-metric-value ${cmp?`qp-delta ${getValueDeltaClass(compareExtremes.worst?.delta??0)}`:''}">${cmp?(compareExtremes.worst?fmtDelta(compareExtremes.worst.delta):'—'):(ligaPos?`${ligaPos}°`:'—')}</div>
           <div class="qp-metric-note">${cmp?(compareExtremes.worst?.label||'Sem dados'):(ligaPos?`de ${DATA.filter(x=>x.m!==null).length} na liga`:'Sem dados')}</div>
         </div>
@@ -4635,7 +4639,7 @@ function renderQP(){
         options:{
           responsive:true,maintainAspectRatio:false,
           scales:{
-            x:{type:'linear',min:2021.7,max:2025.3,ticks:{stepSize:1,font:{size:10},color:'#8BA3BE',callback:v=>Number.isInteger(v)?String(v):''},grid:{color:'rgba(255,255,255,.05)'}},
+            x:{type:'linear',min:2021.7,max:2026.3,ticks:{stepSize:1,font:{size:10},color:'#8BA3BE',callback:v=>Number.isInteger(v)?String(v):''},grid:{color:'rgba(255,255,255,.05)'}},
             y:{reverse:true,min:.5,max:maxP+.5,ticks:{stepSize:1,font:{size:10},color:'#8BA3BE',callback:v=>Number.isInteger(v)?v+'°':''},grid:{color:'rgba(255,255,255,.06)'}},
           },
           plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>`${ctx.dataset.label}: ${ctx.parsed.y}°`}}},
@@ -4678,6 +4682,7 @@ function renderP(){
     const histCircuit=circHistOnly(x.hist).slice().sort((a,b)=>parseInt(a.a)-parseInt(b.a));
     const media=getQuadrilhaMedia(x.q);
     const {ligaPos,posGrupo,medal}=getRankInfo(x);
+    const lastOff=getLastOfficial(x);
     const bestQi=getBestQIndex(x);
     const bestSeason=histCircuit.length>0?histCircuit.reduce((b,h)=>h.m>b.m?h:b,histCircuit[0]):null;
     // Group movement tag (compares 2025 group to 2026 group)
@@ -4733,7 +4738,7 @@ function renderP(){
         <div class="score-card-score-block">
           <div class="score-card-score">${x.m!==null?t2(x.m):'—'}</div>
           <div class="score-card-score-label">Pontuação Geral</div>
-          ${posGrupo&&gv?`<div class="pcard-rank-badge">${posGrupo}° ${gv}</div>`:''}
+          ${lastOff?`<div class="pcard-rank-badge">${lastOff.pos}° ${lastOff.group} ${lastOff.year}</div>`:''}
         </div>
       </div>
       <div class="score-card-body">
@@ -4862,7 +4867,7 @@ renderR();renderE();renderT();renderQ();renderP();
 // Sincroniza bottom nav com tab inicial (perfis)
 document.querySelector('.bnav-item[data-tab="perfis"]')?.classList.add('on');
 // Handle ?q= URL param — abrir direto no perfil da quadrilha
-(()=>{try{const _uq=new URLSearchParams(location.search).get('q');if(_uq){const _um=ALL_DATA.find(d=>qSlug(d.q)===_uq);if(_um)setTimeout(()=>openQP(_um.q),0);}}catch(e){}})();
+(()=>{try{const _uq=new URLSearchParams(location.search).get('q');if(_uq){const _um=ALL_DATA.find(d=>qSlug(d.q).replace(/-/g,'')===qSlug(_uq).replace(/-/g,''));if(_um)setTimeout(()=>{document.getElementById('entry-overlay').classList.add('hidden');openQP(_um.q);},0);}}catch(e){}})();
 </script>
 
 <!-- ══ BOTTOM NAV (mobile) ══ -->

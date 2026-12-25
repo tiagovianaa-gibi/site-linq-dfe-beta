@@ -1,96 +1,58 @@
+/*
+  Gera o sitemap.xml com as páginas públicas que podem ser indexadas.
+  Página com <meta name="robots" content="noindex..."> fica de fora sozinha.
+*/
 const fs = require("fs");
 const path = require("path");
 
 const ROOT = path.resolve(__dirname, "..");
 const BASE_URL = "https://linqdfe.com.br";
-const OUTPUT = path.join(ROOT, "sitemap.xml");
-const ROBOTS = path.join(ROOT, "robots.txt");
 
-const EXCLUDE_ROOT = new Set([
-  "portal.html",
-  "portal-dashboard.html",
-  "quadrilha.html",
-  "noticia.html",
-  "filiadas.html",
-]);
+// Pastas com index.html próprio.
+const FOLDERS = ["noticias", "central-de-dados", "bloco-arriuna", "trofeu-quadrilheiro", "pre-junino"];
+// Não é publicada (ver scripts/build-public.js).
+const EXCLUDE = new Set(["preview-certificado.html"]);
 
-function listHtmlFiles(dir) {
-  if (!fs.existsSync(dir)) return [];
-  return fs
-    .readdirSync(dir, { withFileTypes: true })
-    .filter((entry) => entry.isFile() && entry.name.endsWith(".html"))
-    .map((entry) => entry.name);
-}
+const read = (file) => fs.readFileSync(path.join(ROOT, file), "utf8");
+const isIndexable = (file) => !/<meta\s+name="robots"[^>]*noindex/i.test(read(file));
+const htmlFiles = (dir) =>
+  fs.readdirSync(path.join(ROOT, dir)).filter((name) => name.endsWith(".html")).sort();
 
-function buildUrl(pathname) {
-  if (!pathname || pathname === "/") return `${BASE_URL}/`;
-  return `${BASE_URL}/${pathname.replace(new RegExp("^/"), "")}`;
-}
-
-function buildUrlEntry(loc, lastmod) {
-  return [
-    "  <url>",
-    `    <loc>${loc}</loc>`,
-    `    <lastmod>${lastmod}</lastmod>`,
-    "  </url>",
-  ].join("\n");
-}
-
-function generateSitemap() {
-  const now = new Date().toISOString().slice(0, 10);
+function main() {
   const urls = [];
+  const add = (loc, file, lastmod) => {
+    if (isIndexable(file)) urls.push({ loc: `${BASE_URL}/${loc}`, lastmod });
+  };
 
-  const rootFiles = listHtmlFiles(ROOT).filter((name) => !EXCLUDE_ROOT.has(name));
-  rootFiles.sort();
-  rootFiles.forEach((name) => {
-    if (name === "index.html") {
-      urls.push(buildUrl("/"));
-    } else {
-      urls.push(buildUrl(name));
-    }
+  htmlFiles(".")
+    .filter((name) => !EXCLUDE.has(name))
+    // noticias.html e filiadas.html apontam (canonical) para outro endereço.
+    .filter((name) => name !== "noticias.html")
+    .forEach((name) => add(name === "index.html" ? "" : name, name));
+  FOLDERS.forEach((dir) => add(`${dir}/`, `${dir}/index.html`));
+  htmlFiles("quadrilha").forEach((name) => add(`quadrilha/${name}`, `quadrilha/${name}`));
+  JSON.parse(read("data/noticias.json")).forEach((item) => {
+    const day = String(item.data || "").slice(0, 10);
+    add(
+      `noticias/${item.slug}/`,
+      `noticias/${item.slug}/index.html`,
+      /^\d{4}-\d{2}-\d{2}$/.test(day) ? day : ""
+    );
   });
 
-  const noticiaFiles = listHtmlFiles(path.join(ROOT, "noticia"));
-  noticiaFiles.sort();
-  noticiaFiles.forEach((name) => {
-    urls.push(buildUrl(`noticia/${name}`));
-  });
-
-  const quadrilhaFiles = listHtmlFiles(path.join(ROOT, "quadrilha"));
-  quadrilhaFiles.sort();
-  quadrilhaFiles.forEach((name) => {
-    urls.push(buildUrl(`quadrilha/${name}`));
-  });
-
-  const entries = urls.map((loc) => buildUrlEntry(loc, now)).join("\n");
   const xml = [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
-    entries,
+    ...urls.map(({ loc, lastmod }) =>
+      ["  <url>", `    <loc>${loc}</loc>`, lastmod && `    <lastmod>${lastmod}</lastmod>`, "  </url>"]
+        .filter(Boolean)
+        .join("\n")
+    ),
     "</urlset>",
     "",
   ].join("\n");
-
-  fs.writeFileSync(OUTPUT, xml, "utf8");
+  fs.writeFileSync(path.join(ROOT, "sitemap.xml"), xml, "utf8");
+  console.log(`sitemap.xml: ${urls.length} páginas.`);
 }
 
-function updateRobots() {
-  const lines = [
-    "User-agent: *",
-    "Allow: /",
-    "Disallow: /portal",
-    "Disallow: /portal-dashboard",
-    "Disallow: /quadrilha.html",
-    "Disallow: /*?slug=",
-    "Disallow: /*?",
-    "",
-    "Sitemap: https://linqdfe.com.br/sitemap.xml",
-    "",
-  ];
-
-  fs.writeFileSync(ROBOTS, lines.join("\n"), "utf8");
-}
-
-generateSitemap();
-updateRobots();
-console.log("Updated sitemap.xml and robots.txt");
+main();
