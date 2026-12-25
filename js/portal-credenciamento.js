@@ -214,7 +214,6 @@ function listQuadrilhasForEtapa(etapaId) {
   return (etapa?.arquivos || []).map((item) => ({
     id: item.quadrilhaId || slug(item.quadrilhaNome || "quadrilha"),
     nome: item.quadrilhaNome || item.quadrilhaId || "Quadrilha",
-    path: item.path || "",
   }));
 }
 
@@ -309,20 +308,10 @@ function rowsToParticipantes(rows) {
 }
 
 async function loadParticipantes(etapaId, quadrilhaId) {
-  try {
-    const snap = await getDocs(participantesRef(etapaId, quadrilhaId));
-    if (!snap.empty) {
-      return snap.docs
-        .map((d) => d.data())
-        .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
-    }
-  } catch (err) {
-    // Antes das regras novas esta leitura é negada; usa a planilha publicada.
-    if (err?.code !== "permission-denied") throw err;
-  }
-  const etapa = getEtapaFromIndex(etapaId);
-  const path = (etapa?.arquivos || []).find((a) => a.quadrilhaId === quadrilhaId)?.path;
-  return path ? rowsToParticipantes(await readRowsFromAsset(path)) : [];
+  const snap = await getDocs(participantesRef(etapaId, quadrilhaId));
+  return snap.docs
+    .map((d) => d.data())
+    .sort((a, b) => String(a.nome || "").localeCompare(String(b.nome || ""), "pt-BR"));
 }
 
 function pickFile(accept) {
@@ -519,7 +508,7 @@ async function fecharEtapa() {
     statusAdmin(
       total > 0
         ? `Certificados publicados para download (${total} participante(s)).`
-        : "Nenhum participante encontrado na planilha para publicar certificados."
+        : "Lista ainda nao importada. Use o botao Importar lista de participantes."
     );
     refreshQuadDownloadStatus();
   } catch (err) {
@@ -679,7 +668,9 @@ async function gerarCertificadosZip() {
     const participantes = await loadParticipantes(etapaId, quadrilhaId);
 
     if (!participantes.length) {
-      statusQuad("Nenhum participante apto para gerar certificado.");
+      statusQuad(isLigaAdmin()
+          ? "Lista ainda nao importada. Use o botao Importar lista de participantes."
+          : "Lista de participantes ainda nao disponivel. Procure a Liga.");
       return;
     }
 
