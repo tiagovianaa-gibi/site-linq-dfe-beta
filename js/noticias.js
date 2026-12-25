@@ -9,6 +9,7 @@ import {
   debounce,
   normalizeImageUrl,
   loadJSON,
+  useLocalNewsImages,
 } from './shared.js';
 import { escapeHtml, safeUrl } from './news-html.mjs';
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
@@ -282,6 +283,7 @@ async function fetchNoticiasPage(reset = false) {
 
     const items = [];
     docs.forEach((docSnap) => items.push(mapFirestoreNoticia(docSnap)));
+    useLocalNewsImages(items, await loadJSON('data/noticias.json'));
 
     return items.filter((n) => {
       const status = (n.status || '').toString().toLowerCase();
@@ -301,6 +303,7 @@ async function fetchNoticiasFullFallback() {
     const snap = await getDocs(query(collection(db, 'noticias'), where('status', '==', 'publicada')));
     const items = [];
     snap.forEach((docSnap) => items.push(mapFirestoreNoticia(docSnap)));
+    useLocalNewsImages(items, await loadJSON('data/noticias.json'));
     hasMore = false;
     return items.filter((n) => {
       const status = (n.status || '').toString().toLowerCase();

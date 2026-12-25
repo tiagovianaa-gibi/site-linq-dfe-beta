@@ -4,6 +4,7 @@
 
 import {
   loadJSON,
+  getMiniPhoto,
   getQuadrilhaPhotoCandidates,
   applyImageCandidates,
   applyFocal,
@@ -72,7 +73,8 @@ function renderQuadrilhas() {
     card.href = href;
 
     const img = document.createElement("img");
-    const candidates = getQuadrilhaPhotoCandidates(quad, true);
+    const photos = getQuadrilhaPhotoCandidates(quad, true);
+    const candidates = photos.slice(0, 1).map(getMiniPhoto).concat(photos);
     applyImageCandidates(img, candidates, "assets/banners/placeholder.jpg");
     img.alt = quad.nome;
     img.className = "card-image";

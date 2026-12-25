@@ -126,8 +126,16 @@ export function setActiveNav() {
   const navLinks = document.querySelectorAll('nav a');
   
   navLinks.forEach(link => {
+    const rawHref = link.getAttribute('href') || '';
+    // Ignora âncoras (#), links vazios ou javascript: — não representam página.
+    // (Ex.: o item "Eventos" usa href="#" só para abrir o dropdown.)
+    if (!rawHref || rawHref.startsWith('#') || rawHref.startsWith('javascript:')) {
+      link.classList.remove('active');
+      link.removeAttribute('aria-current');
+      return;
+    }
     const linkPath = new URL(link.href).pathname;
-    if (linkPath === currentPath || 
+    if (linkPath === currentPath ||
         (currentPath.endsWith('/') && linkPath.endsWith('index.html'))) {
       link.classList.add('active');
       link.setAttribute('aria-current', 'page');
@@ -489,33 +497,15 @@ function setupDropdownClick(li, link) {
     const menu = li.querySelector('.dropdown-menu');
     if (!menu) return;
 
-    const isMobile = window.matchMedia('(max-width: 768px)').matches;
-    if (!isMobile) {
-      menu.style.position = '';
-      menu.style.top = '';
-      menu.style.left = '';
-      menu.style.right = '';
-      menu.style.minWidth = '';
-      menu.style.maxWidth = '';
-      return;
-    }
-
-    const rect = link.getBoundingClientRect();
-    const padding = 8;
-    const minWidth = Math.max(180, Math.ceil(rect.width));
-    let left = Math.round(rect.left);
-    const maxLeft = window.innerWidth - padding;
-
-    if (left + minWidth > maxLeft) {
-      left = Math.max(padding, maxLeft - minWidth);
-    }
-
-    menu.style.position = 'fixed';
-    menu.style.top = `${Math.round(rect.bottom)}px`;
-    menu.style.left = `${left}px`;
-    menu.style.right = 'auto';
-    menu.style.minWidth = `${minWidth}px`;
-    menu.style.maxWidth = `${Math.round(window.innerWidth - left - padding)}px`;
+    // Posicionamento fica a cargo do CSS: no desktop o menu é absoluto sob o
+    // item; no mobile vira acordeão dentro da gaveta. Aqui só limpamos estilos
+    // inline antigos para não interferir.
+    menu.style.position = '';
+    menu.style.top = '';
+    menu.style.left = '';
+    menu.style.right = '';
+    menu.style.minWidth = '';
+    menu.style.maxWidth = '';
   };
 
   const openDropdown = (event) => {
@@ -680,15 +670,96 @@ function setupEventosDropdown() {
   setupDropdownClick(li, a);
 }
 
+/** Menu hambúrguer no mobile: transforma o <ul> numa gaveta abre/fecha. */
+function setupMobileNav() {
+  const nav = document.querySelector('nav');
+  const container = nav ? nav.querySelector('.container') : null;
+  const navList = container ? container.querySelector('ul') : null;
+  if (!nav || !container || !navList) return;
+  if (container.querySelector('.nav-toggle')) return;
+
+  if (!navList.id) navList.id = 'nav-menu';
+
+  const toggle = document.createElement('button');
+  toggle.type = 'button';
+  toggle.className = 'nav-toggle';
+  toggle.setAttribute('aria-label', 'Abrir menu');
+  toggle.setAttribute('aria-expanded', 'false');
+  toggle.setAttribute('aria-controls', navList.id);
+  toggle.innerHTML = '<span class="nav-toggle-box"><span class="nav-toggle-bar"></span></span>';
+  container.appendChild(toggle);
+
+  const closeMenu = () => {
+    nav.classList.remove('nav-open');
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', 'Abrir menu');
+    document.body.classList.remove('nav-locked');
+    navList.querySelectorAll('li.has-dropdown.open').forEach((item) => {
+      item.classList.remove('open');
+      const itemLink = item.querySelector('a');
+      if (itemLink) itemLink.setAttribute('aria-expanded', 'false');
+    });
+  };
+
+  const openMenu = () => {
+    nav.classList.add('nav-open');
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Fechar menu');
+    document.body.classList.add('nav-locked');
+  };
+
+  toggle.addEventListener('click', () => {
+    if (nav.classList.contains('nav-open')) closeMenu();
+    else openMenu();
+  });
+
+  // Clicar num link real fecha a gaveta; no pai de dropdown, deixa o submenu abrir.
+  navList.addEventListener('click', (e) => {
+    const link = e.target.closest('a');
+    if (!link) return;
+    const parentLi = link.closest('li');
+    const isDropdownParent =
+      parentLi &&
+      parentLi.classList.contains('has-dropdown') &&
+      link === parentLi.querySelector(':scope > a');
+    if (isDropdownParent) return;
+    closeMenu();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('nav-open')) {
+      closeMenu();
+      toggle.focus();
+    }
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!nav.classList.contains('nav-open')) return;
+    if (nav.contains(e.target)) return;
+    closeMenu();
+  });
+
+  window.addEventListener('resize', () => {
+    if (!window.matchMedia('(max-width: 768px)').matches) closeMenu();
+  });
+}
+
 runWhenReady(normalizeMainMenu);
 runWhenReady(setupFiliadasDropdown);
 runWhenReady(setupCircuitoDropdown);
 runWhenReady(setupCentralDadosDropdown);
 runWhenReady(setupDiretoriaDropdown);
 runWhenReady(setupEventosDropdown);
+runWhenReady(setupMobileNav);
 runWhenReady(syncNavHeight);
 runWhenReady(initRankingFilters);
 runWhenReady(setupAccessibilityHelpers);
+
+// "2026-08-11" sem hora é lido como UTC e, no Brasil, viraria o dia 10.
+function parseLocalDate(value) {
+  const dateOnly = /^\d{4}-\d{2}-\d{2}$/.test(String(value));
+  return new Date(dateOnly ? `${value}T00:00:00` : value);
+}
 
 /**
  * Formata data para exibição
@@ -696,7 +767,7 @@ runWhenReady(setupAccessibilityHelpers);
 export function formatDate(dateString) {
   if (!dateString) return '';
   
-  const date = new Date(dateString);
+  const date = parseLocalDate(dateString);
   const options = { year: 'numeric', month: 'long', day: 'numeric' };
   return date.toLocaleDateString('pt-BR', options);
 }
@@ -707,7 +778,7 @@ export function formatDate(dateString) {
 export function formatDateShort(dateString) {
   if (!dateString) return '';
   
-  const date = new Date(dateString);
+  const date = parseLocalDate(dateString);
   return date.toLocaleDateString('pt-BR');
 }
 
@@ -757,6 +828,46 @@ export function normalize(str) {
     .replace(/[\u0300-\u036f]/g, '');
 }
 
+// Evita codificar duas vezes (%20 virar %2520).
+function safeDecodeUri(value) {
+  try {
+    return decodeURI(value);
+  } catch (e) {
+    return value;
+  }
+}
+
+/**
+ * Troca a capa do Firebase Storage (original, vários MB) pela cópia reduzida que a
+ * sincronização guarda em assets/noticias/. Sem cópia, mantém o endereço original.
+ */
+export function useLocalNewsImages(items, localItems) {
+  const files = new Set(
+    (localItems || [])
+      .flatMap((n) => [n.imagem, n.imagemCard])
+      .filter((path) => /^assets\/noticias\//.test(path || ''))
+      .map((path) => path.split('/').pop())
+  );
+  const localById = new Map((localItems || []).map((n) => [n.id, n]));
+  const pick = (item, field) => {
+    const url = String(item[field] || '');
+    if (/^data:/i.test(url)) return localById.get(item.id)?.[field] || url;
+    if (!/^https:\/\/firebasestorage\./i.test(url)) return url;
+    const name = safeDecodeUri(url.split('?')[0]).split(/%2F|\//i).pop();
+    return files.has(name) ? `assets/noticias/${name}` : url;
+  };
+  items.forEach((item) => {
+    item.imagem = pick(item, 'imagem');
+    item.imagemCard = pick(item, 'imagemCard');
+  });
+  return items;
+}
+
+/** Miniatura (480 px) de uma foto de quadrilha; ver scripts/optimize-images.js. */
+export function getMiniPhoto(url) {
+  return String(url || '').replace('fotos-quadrilhas/', 'fotos-quadrilhas/mini/');
+}
+
 /**
  * Normaliza uma URL de imagem para uso no site
  * - aceita string ou objeto { url }
@@ -804,11 +915,11 @@ export function normalizeImageUrl(value, fallback = '') {
   // Se veio s?ü o nome do arquivo (ex.: "foto.jpg"), presume pasta de noticias
   // para evitar 404 no GitHub Pages quando o Firestore salva apenas o basename
   if (!clean.includes('/') && /\.(jpg|jpeg|png|gif|webp|avif)$/i.test(clean)) {
-    return `assets/noticias/${encodeURI(clean)}`;
+    return `assets/noticias/${encodeURI(safeDecodeUri(clean))}`;
   }
 
   // Codifica espa?õos e caracteres especiais sem quebrar slashes
-  return encodeURI(clean);
+  return encodeURI(safeDecodeUri(clean));
 }
 
 

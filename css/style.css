@@ -166,6 +166,80 @@ nav a.active {
   color: white;
 }
 
+/* Botão do menu mobile (hambúrguer) - escondido no desktop */
+.nav-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin-left: auto;
+  background: transparent;
+  border: none;
+  border-radius: var(--border-radius);
+  cursor: pointer;
+  color: var(--text-primary);
+}
+
+.nav-toggle:hover {
+  background: var(--bg-primary);
+}
+
+.nav-toggle-box {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 16px;
+}
+
+.nav-toggle-bar,
+.nav-toggle-bar::before,
+.nav-toggle-bar::after {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background: currentColor;
+  border-radius: 2px;
+  transition: transform 0.25s ease, opacity 0.2s ease, top 0.25s ease;
+}
+
+.nav-toggle-bar {
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.nav-toggle-bar::before {
+  content: "";
+  top: -7px;
+}
+
+.nav-toggle-bar::after {
+  content: "";
+  top: 7px;
+}
+
+/* Estado aberto: as barras viram um "X" */
+nav.nav-open .nav-toggle-bar {
+  background: transparent;
+}
+
+nav.nav-open .nav-toggle-bar::before {
+  top: 0;
+  transform: rotate(45deg);
+}
+
+nav.nav-open .nav-toggle-bar::after {
+  top: 0;
+  transform: rotate(-45deg);
+}
+
+/* Trava o scroll do body enquanto o menu mobile está aberto */
+body.nav-locked {
+  overflow: hidden;
+}
+
 /* Dropdown de Filiadas no menu */
 nav li.has-dropdown {
   position: relative;
@@ -229,44 +303,98 @@ nav li.has-dropdown.open .dropdown-menu {
   font-size: 0.9rem;
 }
 
-/* ===== Mobile nav ===== */
+/* ===== Mobile nav (gaveta / drawer) ===== */
   @media (max-width: 768px) {
     nav {
-      padding: calc(0.65rem + env(safe-area-inset-top)) 0.5rem 0.65rem;
+      padding: calc(0.55rem + env(safe-area-inset-top)) 0.75rem 0.55rem;
     }
+  /* Barra fica numa linha só: logo à esquerda, hambúrguer à direita */
   nav .container {
-    gap: var(--spacing-xs);
-  }
-  nav ul {
     flex-wrap: nowrap;
-    overflow-x: auto;
-    white-space: nowrap;
-    padding-bottom: 6px;
-    gap: 0.35rem;
-    scrollbar-width: none;
+    justify-content: space-between;
+    gap: var(--spacing-sm);
+    padding: 0;
+    width: 100%;
   }
-  nav ul::-webkit-scrollbar {
+  .nav-toggle {
+    display: inline-flex;
+  }
+  /* A lista vira uma gaveta abaixo da barra */
+  nav .container ul {
+    position: fixed;
+    top: calc(var(--nav-height) + env(safe-area-inset-top));
+    left: 0;
+    right: 0;
+    margin: 0;
+    flex: none;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0;
+    padding: 0.25rem 0 calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--bg-card);
+    box-shadow: var(--shadow-md);
+    border-top: 1px solid var(--border-color);
+    max-height: calc(100vh - var(--nav-height) - env(safe-area-inset-top));
+    overflow-y: auto;
+    overflow-x: hidden;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+  }
+  nav.nav-open .container ul {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+  nav li {
+    width: 100%;
+  }
+  nav li.has-dropdown {
+    position: static;
+  }
+  nav ul > li > a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    font-size: 1rem;
+    padding: 0.85rem 1.1rem;
+    border-radius: 0;
+  }
+  nav ul > li + li > a {
+    border-top: 1px solid var(--border-color);
+  }
+  nav li.has-dropdown > a::after {
+    margin-left: auto;
+    transition: transform 0.2s ease;
+  }
+  nav li.has-dropdown.open > a::after {
+    transform: rotate(180deg);
+  }
+  /* Submenu vira acordeão dentro da gaveta */
+  .dropdown-menu {
+    position: static;
     display: none;
+    box-shadow: none;
+    border-radius: 0;
+    min-width: 0;
+    max-width: none;
+    max-height: none;
+    padding: 0;
+    background: var(--bg-primary);
   }
-    nav a {
-      font-size: 0.92rem;
-      padding: 0.35rem 0.55rem;
-    }
-    .dropdown-menu {
-      position: fixed;
-      top: calc(var(--nav-height) + env(safe-area-inset-top));
-      left: 0;
-      right: auto;
-      min-width: 180px;
-      max-width: calc(100vw - 16px);
-      max-height: calc(100vh - var(--nav-height) - env(safe-area-inset-top));
-      border-radius: 0 0 var(--border-radius) var(--border-radius);
-    }
   nav li.has-dropdown:hover .dropdown-menu {
     display: none; /* Em mobile o toggle é via clique */
   }
   nav li.has-dropdown.open .dropdown-menu {
     display: block;
+  }
+  .dropdown-menu a {
+    padding: 0.7rem 1.1rem 0.7rem 2rem;
+    font-size: 0.95rem;
+    border-top: 1px solid var(--border-color);
   }
 }
 
@@ -296,7 +424,7 @@ main {
   color: var(--text-primary);
 }
 
-/* Hero Video */
+/* Hero */
 .hero-video {
   position: relative;
   width: 100%;
@@ -306,40 +434,127 @@ main {
   background: #000;
 }
 
-.hero-video video {
+.hero-image {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Controles de Áudio (fora do hero) */
-.audio-controls {
-  background: var(--bg-card);
-  padding: var(--spacing-sm) var(--spacing-md);
+/* Overlay do hero: gradiente + título + CTAs */
+.hero-overlay {
+  position: absolute;
+  inset: 0;
   display: flex;
-  justify-content: center;
-  gap: var(--spacing-sm);
-  box-shadow: var(--shadow-sm);
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  background:
+    linear-gradient(
+      to right,
+      rgba(0, 0, 0, 0.85) 0%,
+      rgba(0, 0, 0, 0.6) 32%,
+      rgba(0, 0, 0, 0.15) 62%,
+      rgba(0, 0, 0, 0) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.45) 0%,
+      rgba(0, 0, 0, 0) 45%
+    );
+  pointer-events: none;
 }
 
-.audio-controls button {
+.hero-overlay-inner {
+  max-width: 640px;
+  color: #fff;
+  pointer-events: auto;
+}
+
+.hero-eyebrow {
+  display: inline-block;
+  margin: 0 0 0.85rem;
+  padding: 0.32rem 0.75rem;
   background: var(--accent-primary);
-  color: white;
-  border: none;
-  padding: var(--spacing-xs) var(--spacing-md);
+  color: #fff;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hero-title {
+  margin: 0 0 0.6rem;
+  font-size: clamp(1.9rem, 4.6vw, 3.3rem);
+  line-height: 1.08;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
+}
+
+.hero-subtitle {
+  margin: 0 0 1.5rem;
+  max-width: 48ch;
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.45);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.hero-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.8rem 1.5rem;
   border-radius: var(--border-radius);
-  cursor: pointer;
-  font-weight: 500;
-  transition: all 0.2s;
+  font-weight: 700;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 0.15s ease, background 0.2s ease, box-shadow 0.2s ease;
 }
 
-.audio-controls button:hover {
+.hero-btn--primary {
+  background: var(--accent-primary);
+  color: #fff;
+  box-shadow: 0 8px 22px rgba(211, 47, 47, 0.42);
+}
+
+.hero-btn--primary:hover {
   background: #b71c1c;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
-.audio-controls button:disabled {
-  display: none;
+.hero-btn--ghost {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+}
+
+.hero-btn--ghost:hover {
+  background: rgba(255, 255, 255, 0.24);
+  transform: translateY(-2px);
+}
+
+@media (max-width: 768px) {
+  .hero-overlay {
+    align-items: flex-end;
+    padding: 1.25rem 1.25rem 1.75rem;
+    background: linear-gradient(
+      to top,
+      rgba(0, 0, 0, 0.88) 0%,
+      rgba(0, 0, 0, 0.55) 55%,
+      rgba(0, 0, 0, 0.35) 100%
+    );
+  }
+  .hero-btn {
+    flex: 1 1 auto;
+  }
 }
 
 .audio-status {
@@ -751,6 +966,48 @@ main {
 
 .ranking-item-detail .ranking-name {
   flex: 1;
+}
+
+/* No celular a tabela por etapa cabe na tela e o nome quebra linha. */
+@media (max-width: 640px) {
+  .ranking-detail-header,
+  .ranking-item-detail {
+    gap: 0.35rem;
+  }
+
+  .ranking-detail-header {
+    font-size: 0.6rem;
+    letter-spacing: 0;
+  }
+
+  .ranking-detail-etapa,
+  .ranking-detail-header .ranking-detail-total {
+    min-width: 0;
+    flex: 0 0 2.15rem;
+    font-size: 0.7rem;
+    overflow-wrap: anywhere;
+  }
+
+  .ranking-detail-header .ranking-detail-etapa,
+  .ranking-detail-header .ranking-detail-total {
+    font-size: 0.6rem;
+  }
+
+  .ranking-item-detail .ranking-name {
+    min-width: 0;
+    gap: 0.35rem;
+    font-size: 0.82rem;
+  }
+
+  .ranking-item-detail .ranking-logo {
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+  }
+
+  .ranking-item-detail .ranking-link {
+    min-width: 0;
+  }
 }
 
 .ranking-item-detail .ranking-score {
@@ -1201,6 +1458,16 @@ footer a:hover {
 }
 
 /* Conteúdo de notícia */
+/* Endereços e palavras longas quebram em vez de alargar a página no celular. */
+.noticia-conteudo {
+  overflow-wrap: anywhere;
+}
+
+.noticia-conteudo img {
+  max-width: 100%;
+  height: auto;
+}
+
 .noticia-conteudo h3 {
   margin-top: 24px;
   margin-bottom: 16px;
@@ -3933,15 +4200,17 @@ body.page-noticia .noticia-page {
   margin: 0;
 }
 
-/* Menu principal em largura total */
-nav .container {
-  max-width: none;
-  width: 100%;
-  padding-inline: clamp(12px, 2vw, 32px);
-}
+/* Menu principal em largura total (apenas desktop; no mobile é gaveta) */
+@media (min-width: 769px) {
+  nav .container {
+    max-width: none;
+    width: 100%;
+    padding-inline: clamp(12px, 2vw, 32px);
+  }
 
-nav ul {
-  flex: 1;
-  margin-left: clamp(12px, 2vw, 28px);
+  nav ul {
+    flex: 1;
+    margin-left: clamp(12px, 2vw, 28px);
+  }
 }
 

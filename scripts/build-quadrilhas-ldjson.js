@@ -18,6 +18,9 @@ const ORG = {
   sameAs: ["https://instagram.com/linqdfe"],
 };
 
+// Não são filiadas hoje, mas os dados ficam no JSON por causa do histórico.
+const EXCLUDED_SLUGS = new Set(["xuva-de-prata", "sol-de-maria"]);
+
 const SUBTITLE = "Conheça todas as quadrilhas que fazem parte da LINQ-DFE";
 
 function replaceOnce(html, pattern, replacement, required = true) {
@@ -116,7 +119,7 @@ function normalizeUrl(href) {
 function buildCardsFromData() {
   const data = JSON.parse(fs.readFileSync(DATA_FILE, "utf8"));
   const cards = data
-    .slice()
+    .filter((quad) => !EXCLUDED_SLUGS.has(quad.slug))
     .sort((a, b) => (a.nome || "").localeCompare(b.nome || "", "pt-BR"))
     .map((quad) => {
       const slug = quad.slug || "";

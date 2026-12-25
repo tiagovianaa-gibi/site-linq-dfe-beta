@@ -12,6 +12,7 @@ on:
 
 permissions:
   contents: write
+  actions: write # para disparar a publicação do site
 
 concurrency:
   group: sync-noticias
@@ -47,13 +48,14 @@ jobs:
           FIREBASE_MEASUREMENT_ID: ${{ secrets.FIREBASE_MEASUREMENT_ID }}
 
       - name: Build news pages from Firestore
-        run: npm run build:noticias
+        run: npm run build:noticias && npm run build:sitemap
 
       - name: Commit and push generated files
+        id: push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/noticias.json data/noticias-static-slugs.json noticia noticias noticias.html assets/noticias/
+          git add data/noticias.json data/noticias-static-slugs.json noticia noticias noticias.html assets/noticias/ sitemap.xml
           if git diff --cached --quiet; then
             echo "Nenhuma alteracao de noticia para enviar."
             exit 0
@@ -61,3 +63,13 @@ jobs:
           git commit -m "chore: sync noticias estaticas"
           git pull --rebase origin main
           git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Push feito com o GITHUB_TOKEN não dispara outros workflows; sem este passo
+      # a notícia ficava no repositório e não ia ao ar.
+      - name: Publish the site
+        if: steps.push.outputs.changed == 'true'
+        run: gh workflow run deploy-pages.yml --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
