@@ -31,3 +31,6 @@ _site/
 assets/credenciamento/**/*.pdf
 assets/credenciamento/**/*.csv
 assets/credenciamento/**/*.xls*
+
+tests/rules/node_modules/
+tests/rules/package-lock.json

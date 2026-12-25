@@ -1,9 +1,12 @@
 import { loadJSON, normalizeImageUrl } from "./shared.js";
+import { escapeHtml, safeUrl } from "./news-html.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getFirestore,
   collection,
   getDocs,
+  query,
+  where,
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 document.addEventListener("DOMContentLoaded", loadHomeNews);
@@ -91,7 +94,9 @@ function getNoticiaUrl(noticia) {
 async function fetchNoticiasFirestore() {
   try {
     const db = ensureFirestore();
-    const snap = await getDocs(collection(db, "noticias"));
+    const snap = await getDocs(
+      query(collection(db, "noticias"), where("status", "==", "publicada"))
+    );
     const items = [];
     snap.forEach((doc) => {
       const data = doc.data() || {};
@@ -260,21 +265,13 @@ function formatDateBR(isoDate) {
   });
 }
 
-function escapeHtml(str = "") {
-  return str
-    .replace(/&/g, "&amp;")
-    .replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
-    .replace(/'/g, "&#39;");
-}
 
 function normalizeImagePath(path = "") {
-  return normalizeImageUrl(path, "assets/banners/placeholder.jpg");
+  return escapeHtml(safeUrl(normalizeImageUrl(path, "assets/banners/placeholder.jpg"), { image: true }));
 }
 
 function buildImageStyle(fit, focoX, focoY) {
-  const finalFit = fit || "cover";
+  const finalFit = fit === "contain" ? "contain" : "cover";
   const x = Number.isFinite(focoX) ? focoX : 50;
   const y = Number.isFinite(focoY) ? focoY : 35;
   return `object-fit:${finalFit};object-position:${x}% ${y}%;`;
