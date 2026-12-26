@@ -32,7 +32,7 @@ async function minifyFile(name) {
   });
 
   let content = await readFile(output, "utf-8");
-  content = content.replace(/(\.{1,2}\/shared)\.js/g, "$1.min.js");
+  content = content.replace(/(\.{1,2}\/(?:shared|letras|vitrine))\.js/g, "$1.min.js");
   await writeFile(output, content);
 }
 

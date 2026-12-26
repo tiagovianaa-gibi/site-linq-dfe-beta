@@ -2,7 +2,7 @@
    MAPA.JS - Logica do mapa com Leaflet
    ============================================ */
 
-import { loadJSON, setActiveNav, debounce, slugify } from './shared.js';
+import { loadJSON, debounce, slugify } from './shared.js';
 
 let map = null;
 let markers = [];
@@ -280,7 +280,6 @@ async function init() {
     searchInput.addEventListener('input', debouncedSearch);
   }
 
-  setActiveNav();
 }
 
 init();

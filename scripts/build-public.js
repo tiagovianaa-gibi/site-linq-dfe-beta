@@ -33,15 +33,17 @@ const DIRS = [
   "quadrilha",
   "trofeu-quadrilheiro",
 ];
-// Do painel antigo sobram o redirecionamento para a Central, o gerador de cartas
-// (usado por cartas.html) e as imagens.
-const DASHBOARD = /^dashboard\/(index\.html$|arriuna-card-generator\.html$|assets\/(fotos|logos)-quadrilhas\/)/;
+// Do painel antigo sobram o redirecionamento para a Central e as imagens.
+const DASHBOARD = /^dashboard\/(index\.html$|assets\/(fotos|logos)-quadrilhas\/)/;
 
 // Extensões que o site serve. Planilhas não entram.
 const ALLOWED_EXT = new Set([
   ".html", ".css", ".js", ".mjs", ".json", ".svg", ".png", ".jpg", ".jpeg", ".webp",
   ".gif", ".ico", ".mp4", ".wav", ".mp3", ".woff", ".woff2", ".pdf",
 ]);
+
+// Notas do Circuito para baixar na Central de Dados.
+const OPEN_DATA = /^data\/abertos\/[\w-]+\.(csv|txt)$/;
 
 // Listas de participantes nunca são publicadas.
 const PRIVATE = /^assets\/credenciamento\/(?!certificados\/)/;
@@ -54,6 +56,7 @@ function isPublic(file) {
   if (!file.includes("/")) {
     return ROOT_FILES.has(file) || (file.endsWith(".html") && !ROOT_HTML_EXCLUDED.has(file));
   }
+  if (OPEN_DATA.test(file)) return true;
   if (!ALLOWED_EXT.has(path.extname(file).toLowerCase())) return false;
   return DASHBOARD.test(file) || DIRS.includes(file.split("/")[0]);
 }

@@ -51,6 +51,13 @@ function decodeEntities(value) {
   });
 }
 
+/** Tira do texto publicado o que ficou por preencher, como "[INSERIR DATA]". */
+export function semRascunho(html) {
+  return String(html ?? "")
+    .replace(/pelo e-mail \[INSERIR[^\]]*\] ou /gi, "")
+    .replace(/[^.!?<>]*\[INSERIR[^\]]*\][^.!?<>]*[.!?]?\s*/gi, "");
+}
+
 /** Devolve o endereço se for seguro, ou "" se não for. */
 export function safeUrl(value, { image = false } = {}) {
   // eslint-disable-next-line no-control-regex

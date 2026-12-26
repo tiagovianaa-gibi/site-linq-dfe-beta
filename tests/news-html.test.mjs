@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { sanitizeNewsHtml as clean, safeUrl } from "../js/news-html.mjs";
+import { sanitizeNewsHtml as clean, safeUrl, semRascunho } from "../js/news-html.mjs";
 
 test("remove código executável", () => {
   const attacks = [
@@ -52,4 +52,10 @@ test("não perde texto das notícias reais e é estável", () => {
     assert.equal(text(out), text(item.conteudo), item.slug);
     assert.equal(clean(out), out, item.slug);
   }
+});
+
+test("campo por preencher não vai ao ar", () => {
+  assert.equal(semRascunho("<p>Vai de [INSERIR DATA INICIAL] a [INSERIR DATA FINAL]. Envie:</p>"), "<p>Envie:</p>");
+  assert.equal(semRascunho("<p>Recebida pelo e-mail [INSERIR E-MAIL] ou pelo portal.</p>"), "<p>Recebida pelo portal.</p>");
+  assert.equal(semRascunho("<p>Texto [sic] normal.</p>"), "<p>Texto [sic] normal.</p>");
 });

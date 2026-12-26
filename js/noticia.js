@@ -5,12 +5,11 @@
 import {
   formatDate,
   sanitizeHTML,
-  setActiveNav,
   normalizeImageUrl,
   loadJSON,
   useLocalNewsImages,
 } from "./shared.js";
-import { escapeHtml, sanitizeNewsHtml, safeUrl } from "./news-html.mjs";
+import { escapeHtml, sanitizeNewsHtml, safeUrl, semRascunho } from "./news-html.mjs";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import {
   getFirestore,
@@ -460,7 +459,7 @@ function renderNoticia() {
       ? `<p class="noticia-resumo">${safeResumo}</p>`
       : "";
 
-    const corpoHtml = sanitizeNewsHtml(conteudo);
+    const corpoHtml = sanitizeNewsHtml(semRascunho(conteudo));
     const leiaTambemHtml = `
       <aside class="noticia-relacionados">
         <h2>Leia também</h2>
@@ -824,7 +823,6 @@ async function loadNoticia() {
 }
 
 function init() {
-  setActiveNav("noticias");
   loadNoticia();
 }
 

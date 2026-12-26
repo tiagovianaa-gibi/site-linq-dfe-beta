@@ -30,7 +30,6 @@ function renderAccordion(groups = []) {
 
 function mount(section) {
   const hostHistorico = section.querySelector("#notasDownloadsHistorico");
-  const hostDistrito = section.querySelector("#notasDownloadsDistrito");
   const host2026 = section.querySelector("#notasDownloads2026");
   const resumo2026 = section.querySelector("#notasResumo2026");
   if (!hostHistorico || !host2026 || !resumo2026) return;
@@ -51,12 +50,6 @@ function mount(section) {
         { title: "Temporada 2025", items: downloads["2025"] || [] },
       ]);
 
-      if (hostDistrito) {
-        hostDistrito.innerHTML = renderAccordion([
-          { title: "Distrito Junino 2025", items: downloads["distrito_junino_2025"] || [] },
-        ]);
-      }
-
       const etapas = index?.temporada_2026?.etapas || [];
       const finais = index?.temporada_2026?.final || [];
       host2026.innerHTML = renderAccordion([
@@ -68,7 +61,6 @@ function mount(section) {
     .catch((err) => {
       console.error("Erro ao carregar indice de notas:", err);
       hostHistorico.innerHTML = '<p class="muted notas-small">Erro ao carregar arquivos.</p>';
-      if (hostDistrito) hostDistrito.innerHTML = '<p class="muted notas-small">Erro ao carregar arquivos.</p>';
       host2026.innerHTML = '<p class="muted notas-small">Erro ao carregar arquivos.</p>';
       resumo2026.textContent = "Nao foi possivel carregar o status de 2026.";
     });

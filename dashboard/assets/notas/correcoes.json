@@ -1,0 +1,215 @@
+{
+ "leiaMe": "Diferenças entre as planilhas e as apurações oficiais em assets/notas. \"notas\" vale no lugar da planilha. \"descontos\" explica por que o total é menor que a soma dos quesitos. \"empates\" é a ordem oficial em pontos iguais. \"desclassificadas\" são as que ficaram sem nota na temporada inteira, com os pontos oficiais de cada etapa.",
+ "notas": {
+  "2024|ESP": {
+   "arroxa-o-no": {
+    "tri": [30, 30, 30, 30],
+    "tem": [30, 30, 30, 30]
+   },
+   "formiga-da-roca": {
+    "tri": [30, 30, 30, 30],
+    "tem": [30, 30, 30, 29.9]
+   },
+   "ribulico": {
+    "tri": [30, 30, 30, 30],
+    "tem": [30, 29.9, 30, 30]
+   },
+   "xamegar": {
+    "tri": [29.8, 29.8, 30, 30],
+    "tem": [29.6, 29.8, 30, 29.9]
+   },
+   "mala-veia": {
+    "tri": [29.8, 29.8, 30, 30],
+    "tem": [30, 29.5, 29.9, 29.7]
+   },
+   "rasga-o-fole": {
+    "tri": [29.9, 29.9, 30, 30],
+    "tem": [29.3, 29.7, 29.8, 29.9]
+   },
+   "caipirada": {
+    "tri": [29.5, 29.7, 29.8, 30],
+    "tem": [29.5, 29.8, 30, 29.8]
+   },
+   "eita-bagaceira": {
+    "tri": [29.5, 30, 29.8, 30],
+    "tem": [29.4, 29.8, 29.6, 29.9]
+   },
+   "arraia-dos-matutos": {
+    "tri": [29.8, 29.8, 29.7, 30],
+    "tem": [29.3, 29.8, 29.9, 29.4]
+   },
+   "pinga-em-mim": {
+    "tri": [29.6, 29.7, 30, 30],
+    "tem": [29.8, 29.6, 29.9, 29.8]
+   },
+   "coisas-da-roca": {
+    "tri": [29.2, 30, 30, 30],
+    "tem": [29.3, 29.9, 29.9, 29.6]
+   },
+   "fornalha": {
+    "tri": [29.2, 29.8, 29.6, 30],
+    "tem": [28.9, 29.6, 29.5, 29.3]
+   }
+  },
+  "2026|ACE": {
+   "fornalha": {
+    "total": [178.1, 179.5, 178.9]
+   }
+  }
+ },
+ "descontos": {
+  "2022|ESP": {
+   "arraia-dos-matutos": {
+    "3": 0.2
+   },
+   "sanfona-lascada": {
+    "1": 1.5
+   },
+   "xamegar": {
+    "1": 0.5
+   },
+   "pula-fogueira": {
+    "2": 5
+   }
+  },
+  "2022|ACE": {
+   "eita-bagaceira": {
+    "1": 0.2,
+    "3": 1.5
+   },
+   "chinelo-de-couro": {
+    "1": 0.5
+   },
+   "os-caboclos-do-sertao": {
+    "1": 0.2,
+    "4": 1.5
+   },
+   "saca-rolha": {
+    "1": 0.5
+   },
+   "mala-veia": {
+    "1": 2.7,
+    "3": 5
+   },
+   "espalha-brasa": {
+    "3": 0.2
+   },
+   "flor-do-mamulengo": {
+    "1": 2.2
+   },
+   "triscou-queimou": {
+    "1": 0.5
+   }
+  },
+  "2023|ESP": {
+   "ribulico": {
+    "1": 0.5
+   },
+   "arraia-dos-matutos": {
+    "1": 0.2
+   },
+   "rasga-o-fole": {
+    "3": 0.6
+   },
+   "xem-nhem-nhem": {
+    "1": 0.2,
+    "3": 0.2
+   },
+   "os-caboclos-do-sertao": {
+    "1": 0.2,
+    "3": 0.4
+   }
+  },
+  "2023|ACE": {
+   "xique-xique": {
+    "1": 0.2,
+    "2": 0.8
+   },
+   "fornalha": {
+    "1": 0.2
+   },
+   "vai-mas-nao-vai": {
+    "1": 1.6
+   },
+   "tico-tico-no-fuba": {
+    "1": 0.2
+   }
+  },
+  "2024|ESP": {
+   "xique-xique": {
+    "1": 0.2
+   }
+  },
+  "2024|ACE": {
+   "tico-tico-no-fuba": {
+    "1": 0.5
+   },
+   "bambolea": {
+    "1": 0.4
+   }
+  },
+  "2025|ESP": {
+   "vai-mas-nao-vai": {
+    "1": 0.5
+   }
+  },
+  "2025|ACE": {
+   "xique-xique": {
+    "1": 0.2
+   },
+   "matingueiros-do-sertao": {
+    "1": 0.5
+   },
+   "tengo-lengo": {
+    "3": 0.2
+   },
+   "furacao": {
+    "1": 0.2
+   }
+  },
+  "2026|ESP": {
+   "rasga-o-fole": {
+    "2": 0.2
+   }
+  },
+  "2026|ACE": {
+   "espalha-brasa": {
+    "1": 0.2
+   },
+   "furacao": {
+    "1": 0.2,
+    "3": 0.5
+   },
+   "paixao-cangaco": {
+    "1": 0.5
+   },
+   "tengo-lengo": {
+    "2": 10
+   }
+  }
+ },
+ "desclassificadas": {
+  "2022|ACE": {
+   "caipiras-de-fe": [-0.5, null, null, null]
+  }
+ },
+ "empates": {
+  "2023|ESP": [
+   ["rasga-o-fole", "amor-junino"],
+   ["coisas-da-roca", "xem-nhem-nhem"]
+  ],
+  "2024|ESP": [
+   ["arroxa-o-no", "formiga-da-roca"]
+  ],
+  "2025|ESP": [
+   ["arroxa-o-no", "formiga-da-roca"],
+   ["arraia-dos-matutos", "espalha-brasa"]
+  ],
+  "2026|ESP": [
+   ["rasga-o-fole", "pinga-em-mim"]
+  ],
+  "2026|ACE": [
+   ["tico-tico-no-fuba", "fornalha"]
+  ]
+ }
+}

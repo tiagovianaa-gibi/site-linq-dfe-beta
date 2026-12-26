@@ -5,7 +5,6 @@
 
 import {
   formatDate,
-  setActiveNav,
   debounce,
   normalizeImageUrl,
   loadJSON,
@@ -508,7 +507,6 @@ async function init() {
     });
   }
 
-  setActiveNav();
 }
 
 init();
