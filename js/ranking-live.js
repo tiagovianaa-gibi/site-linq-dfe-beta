@@ -207,9 +207,11 @@ function buildItemMeta(item, quadrilhasMap) {
   const nome = meta?.nome || item.quadrilha;
   const slug = meta?.slug || "";
   const href = slug ? `quadrilha/${slug}.html` : "#";
-  const candidates = meta?.logo
+  const cheios = meta?.logo
     ? buildPhotoCandidates(meta.logo, "assets/logos-quadrilhas")
     : buildPhotoCandidates(`${slug || ""}-logo`, "assets/logos-quadrilhas");
+  // logo pequeno primeiro; se a quadrilha ainda não tiver, usa o original
+  const candidates = [...cheios.map((c) => c.replace(/([^/]+)\.\w+$/, "mini/$1.webp")).slice(0, 1), ...cheios];
   const img = candidates[0] || "assets/banners/placeholder.jpg";
   return { nome, href, candidates, img };
 }

@@ -8,6 +8,7 @@ const { pathToFileURL } = require("url");
 let escapeHtml;
 let safeUrl;
 let sanitizeNewsHtml;
+let semRascunho;
 
 const ROOT = path.resolve(__dirname, "..");
 const NOTICIAS_HTML = path.join(ROOT, "noticias.html");
@@ -27,9 +28,9 @@ const JS_CONFIG_FILES = [
 const toScriptJson = (json) => json.replace(/</g, "\\u003c");
 const isSafeSlug = (slug) => /^[a-z0-9][a-z0-9_-]*$/i.test(slug || "");
 
-const TITLE = "Noticias da LINQ-DFE | LINQ-DFE";
+const TITLE = "Notícias da LINQ-DFE | LINQ-DFE";
 const DESCRIPTION =
-  "Noticias da LINQ-DFE com agenda, comunicados e bastidores do circuito de quadrilhas juninas do DF e Entorno, atualizacoes oficiais e projetos.";
+  "Notícias da LINQ-DFE com agenda, comunicados e bastidores do circuito de quadrilhas juninas do DF e Entorno, atualizações oficiais e projetos.";
 const CANONICAL = "https://linqdfe.com.br/noticias/";
 const BASE_URL = "https://linqdfe.com.br";
 const OG_IMAGE = "https://linqdfe.com.br/assets/logos/linq-dfe.png";
@@ -266,7 +267,7 @@ function mapFirestoreItem(data, id) {
     subtitulo: data.subtitulo || "",
     resumo: data.resumo || "",
     lead: data.lead || data.paragrafoInicial || "",
-    conteudo: data.conteudo || data.conteudoBruto || "",
+    conteudo: semRascunho(data.conteudo || data.conteudoBruto),
     imagemHeroUrl: data.imagemHeroUrl || data.imagemCapaUrl || data.imagem || "",
     imagemHeroFit: data.imagemHeroFit || data.imagemCapaFit || "cover",
     imagemHeroFocoX: heroFocoX,
@@ -406,7 +407,7 @@ function normalizeNoticias(items) {
         titulo: n.titulo || "",
         resumo: n.subtitulo || n.resumo || "",
         lead: n.lead || n.paragrafoInicial || "",
-        conteudo: sanitizeNewsHtml(n.conteudo),
+        conteudo: sanitizeNewsHtml(semRascunho(n.conteudo)),
         imagem: n.imagemHeroUrl || n.imagem || "assets/banners/placeholder.jpg",
         imagemHeroFit: n.imagemHeroFit || n.imagemCapaFit || "cover",
         imagemHeroFocoX: Number.isFinite(n.imagemHeroFocoX)
@@ -527,7 +528,7 @@ function buildItemListJsonLd(items) {
         ORG_JSONLD,
         {
           "@type": "ItemList",
-          name: "Noticias da LINQ-DFE",
+          name: "Notícias da LINQ-DFE",
           itemListOrder: "https://schema.org/ItemListUnordered",
           numberOfItems: items.length,
           itemListElement: items.map((item, index) => ({
@@ -807,7 +808,7 @@ async function resolveNoticiaImages(noticias) {
 }
 
 async function main() {
-  ({ escapeHtml, safeUrl, sanitizeNewsHtml } = await import(
+  ({ escapeHtml, safeUrl, sanitizeNewsHtml, semRascunho } = await import(
     pathToFileURL(path.join(ROOT, "js", "news-html.mjs")).href
   ));
   const rawNoticias = await loadNoticias();

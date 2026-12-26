@@ -1,9 +1,5 @@
 ﻿<!DOCTYPE html>
-
-
 <html lang="pt-BR">
-
-
 <head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-2LS730BX44"></script>
@@ -13,72 +9,28 @@
   gtag('js', new Date());
   gtag('config', 'G-2LS730BX44');
 </script>
-
-
   <link rel="icon" type="image/png" sizes="32x32" href="assets/logos/linq-dfe.png">
-
-
   <link rel="icon" type="image/png" sizes="16x16" href="assets/logos/linq-dfe.png">
-
-
   <link rel="apple-touch-icon" href="assets/logos/linq-dfe.png">
-
-
   <meta charset="utf-8">
-
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-
   <meta http-equiv="Content-Language" content="pt-BR">
-
-
   <title>Quadrilhas Filiadas | LINQ-DFE - DF e Entorno</title>
-
-
   
-
-
   <meta name="robots" content="index,follow">
-
-
   
-
-
   
-
-
   
-
-
   
-
-
   
-
-
   
-
-
   <meta property="og:site_name" content="LINQ-DFE">
-
-
   <meta property="og:locale" content="pt_BR">
-
-
   
-
-
   
-
-
   
-
-
   
-
-
-  <script type="application/ld+json">
+  <script type="application/ld+json" id="lista-quadrilhas">
 {
   "@context": "https://schema.org",
   "@graph": [
@@ -237,9 +189,9 @@
         },
         {
           "@type": "ListItem",
+          "position": 24,
           "name": "Traia Véa",
-          "url": "https://linqdfe.com.br/quadrilha/traia-vea.html",
-          "position": 24
+          "url": "https://linqdfe.com.br/quadrilha/traia-vea.html"
         },
         {
           "@type": "ListItem",
@@ -269,424 +221,78 @@
     }
   ]
 }
-  </script>
-
-
-  <link rel="stylesheet" href="css/style.min.css">
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+</script>
 <meta name="description" content="Conheça as quadrilhas filiadas à LINQ-DFE no Distrito Federal e Entorno. Lista oficial com cidade/UF, grupo (Especial/Acesso) e links para as páginas individuais.">
-
 <link rel="canonical" href="https://linqdfe.com.br/quadrilhas.html">
-
 <meta property="og:title" content="Quadrilhas Filiadas | LINQ-DFE - DF e Entorno">
-
 <meta property="og:description" content="Conheça as quadrilhas filiadas à LINQ-DFE no Distrito Federal e Entorno. Lista oficial com cidade/UF, grupo (Especial/Acesso) e links para as páginas individuais.">
-
 <meta property="og:type" content="website">
-
 <meta property="og:url" content="https://linqdfe.com.br/quadrilhas.html">
-
 <meta property="og:image" content="https://linqdfe.com.br/assets/logos/linq-dfe.png">
-
 <meta name="twitter:card" content="summary_large_image">
-
 <meta name="twitter:title" content="Quadrilhas Filiadas | LINQ-DFE - DF e Entorno">
-
 <meta name="twitter:description" content="Conheça as quadrilhas filiadas à LINQ-DFE no Distrito Federal e Entorno. Lista oficial com cidade/UF, grupo (Especial/Acesso) e links para as páginas individuais.">
-
 <meta name="twitter:image" content="https://linqdfe.com.br/assets/logos/linq-dfe.png">
-
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&family=Hanken+Grotesk:wght@500..700&display=swap">
+<link rel="stylesheet" href="/css/liga.min.css">
+<link rel="stylesheet" href="/css/vitrine.min.css">
 </head>
-
-
 <body>
-
-
-  <nav>
-
-
-  <div class="container">
-
-
-    <div class="logo">
-
-
-      <img src="assets/logos/linq-dfe.png" alt="LINQ-DFE" onerror="this.style.display='none'">
-
-
-      <span class="logo-text">LINQ-DFE</span>
-
-
-    </div>
-
-
-    <ul>
-
-
-      <li><a href="index.html">Inicial</a></li>
-
-
-      <li><a href="circuito.html">Circuito</a></li>
-
-
-      <li><a href="cartas.html">Cartas da Liga</a></li>
-      <li><a href="dashboard/index.html">Central de Dados</a></li>
-
-
-      <li><a href="quadrilhas.html">Quadrilhas</a></li>
-
-
-      <li><a href="mapa.html">Mapa</a></li>
-
-
-      <li><a href="noticias.html">Not&iacute;cias</a></li>
-
-
-      <li><a href="acervo.html">Acervo</a></li>
-
-
-      <li><a href="diretoria.html">Diretoria</a></li>
-
-
-      <li><a href="documentos.html">Documentos</a></li>
-
-
-      <li><a href="portal.html">Portal da Liga</a></li>
-        
-
-
+<!-- topo:inicio -->
+<header class="topo">
+  <a href="/" aria-label="Página inicial da Liga"><img src="/assets/logos/liga.png" alt="Liga Independente de Quadrilhas Juninas do DF e Entorno" height="42"></a>
+  <nav aria-label="Principal"><a href="/circuito.html">Circuito</a><a href="/quadrilhas.html" aria-current="true">Quadrilhas</a><a href="/central-de-dados/">Dados</a><a href="/noticias.html">Notícias</a><a href="/#liga">A Liga</a><a href="/#apoie" class="apoie">Apoie a Liga</a></nav>
+  <button class="abre-menu" type="button" aria-expanded="false">Menu</button>
+</header>
+<div class="menu" role="dialog" aria-label="Menu"><button class="fecha" type="button">Fechar</button><a href="/circuito.html" class="d">Circuito</a><a href="/quadrilhas.html" class="d" aria-current="true">Quadrilhas</a><a href="/central-de-dados/" class="d">Dados</a><a href="/noticias.html" class="d">Notícias</a><a href="/#liga" class="d">A Liga</a><a href="/#apoie" class="d">Apoie a Liga</a></div>
+<script type="module" src="/js/topo.min.js"></script>
+<!-- topo:fim -->
+<main>
+  <h1 class="d lista-titulo" data-danca data-max=".3">Quadrilhas</h1>
+  <section class="tudo">
+    <div class="cab"><h2 class="d" id="conta" aria-live="polite">Todas</h2><div><select id="cidade" aria-label="Filtrar por cidade"><option value="">Todas as cidades</option></select><button type="button" id="az" aria-pressed="false">De A a Z</button></div></div>
+    <ul class="parede" id="parede">
+<!-- quadrilhas:inicio -->
+<li><a class="d" href="/quadrilha/amor-junino.html">Amor Junino<small>Águas Lindas de Goiás/GO</small></a></li>
+<li><a class="d" href="/quadrilha/arraia-chapeu-de-palha.html">Arraiá Chapéu de Palha<small>Samambaia/DF</small></a></li>
+<li><a class="d" href="/quadrilha/arraia-dos-matutos.html">Arraiá dos Matutos<small>Planaltina/GO</small></a></li>
+<li><a class="d" href="/quadrilha/arroxa-o-no.html">Arroxa o Nó<small>Paranoá/DF</small></a></li>
+<li><a class="d" href="/quadrilha/caipirada.html">Caipirada<small>Planaltina/GO</small></a></li>
+<li><a class="d" href="/quadrilha/chinelo-de-couro.html">Chinelo de Couro<small>São Sebastião/DF</small></a></li>
+<li><a class="d" href="/quadrilha/coisas-da-roca.html">Coisas da Roça<small>Paranoá/DF</small></a></li>
+<li><a class="d" href="/quadrilha/eita-bagaceira.html">Eita Bagaceira<small>Ceilândia/DF</small></a></li>
+<li><a class="d" href="/quadrilha/elite-do-cerrado.html">Elite do Cerrado<small>Valparaíso de Goiás/GO</small></a></li>
+<li><a class="d" href="/quadrilha/espalha-brasa.html">Espalha Brasa<small>Paranoá/DF</small></a></li>
+<li><a class="d" href="/quadrilha/formiga-da-roca.html">Formiga da Roça<small>São Sebastião/DF</small></a></li>
+<li><a class="d" href="/quadrilha/fornalha.html">Fornalha<small>Águas Lindas de Goiás/GO</small></a></li>
+<li><a class="d" href="/quadrilha/furacao.html">Furacão<small>Planaltina/GO</small></a></li>
+<li><a class="d" href="/quadrilha/mala-veia.html">Mala Véia<small>Ceilândia/DF</small></a></li>
+<li><a class="d" href="/quadrilha/matingueiros-do-sertao.html">Matingueiros do Sertão<small>Samambaia/DF</small></a></li>
+<li><a class="d" href="/quadrilha/matulao.html">Matulão<small>Taguatinga/DF</small></a></li>
+<li><a class="d" href="/quadrilha/os-caboclos-do-sertao.html">Os Caboclos do Sertão<small>Planaltina/GO</small></a></li>
+<li><a class="d" href="/quadrilha/paixao-cangaco.html">Paixão Cangaço<small>Águas Lindas de Goiás/GO</small></a></li>
+<li><a class="d" href="/quadrilha/pinga-em-mim.html">Pinga em Mim<small>Paranoá/DF</small></a></li>
+<li><a class="d" href="/quadrilha/rasga-o-fole.html">Rasga o Fole<small>Valparaíso de Goiás/GO</small></a></li>
+<li><a class="d" href="/quadrilha/ribulico.html">Ribuliço<small>Ceilândia/DF</small></a></li>
+<li><a class="d" href="/quadrilha/tengo-lengo.html">Tengo Lengo<small>Ceilândia/DF</small></a></li>
+<li><a class="d" href="/quadrilha/tico-tico-no-fuba.html">Tico Tico no Fubá<small>Águas Lindas de Goiás/GO</small></a></li>
+<li><a class="d" href="/quadrilha/traia-vea.html">Traia Véa<small>Luziânia/GO</small></a></li>
+<li><a class="d" href="/quadrilha/vai-mas-nao-vai.html">Vai Mas Não Vai<small>Luziânia/GO</small></a></li>
+<li><a class="d" href="/quadrilha/xamegar.html">Xamegar<small>Paranoá/DF</small></a></li>
+<li><a class="d" href="/quadrilha/xem-nhem-nhem.html">Xém Nhem Nhém<small>Santa Maria/DF</small></a></li>
+<li><a class="d" href="/quadrilha/xique-xique.html">Xique Xique<small>Planaltina/GO</small></a></li>
+<!-- quadrilhas:fim -->
     </ul>
-
-
-  </div>
-
-
-</nav>
-
-
-  <main>
-
-
-    <section class="section">
-
-
-      <div class="container">
-
-
-        <h1 class="section-title">Quadrilhas</h1>
-
-
-        <p class="section-subtitle">Conheça todas as quadrilhas que fazem parte da LINQ-DFE</p>
-
-
-        <!-- FILTROS / BUSCA -->
-
-
-        <div class="search-filters">
-
-
-          <!-- linha com busca + cidade -->
-
-
-          <div class="filters-row">
-
-
-            <input
-
-
-              type="text"
-
-
-              id="searchFiliadas"
-
-
-              class="search-box"
-
-
-              placeholder="Buscar por nome..."
-
-
-            >
-
-
-            <select id="cityFilter" class="search-box">
-              <option value="">Todas as cidades</option>
-              <option value="Ceilândia/DF">Ceilândia/DF</option>
-              <option value="Luziânia/GO">Luziânia/GO</option>
-              <option value="Novo Gama/GO">Novo Gama/GO</option>
-              <option value="Paranoá/DF">Paranoá/DF</option>
-              <option value="Planaltina/GO">Planaltina/GO</option>
-              <option value="Samambaia/DF">Samambaia/DF</option>
-              <option value="Santa Maria/DF">Santa Maria/DF</option>
-              <option value="São Sebastião/DF">São Sebastião/DF</option>
-              <option value="Taguatinga/DF">Taguatinga/DF</option>
-              <option value="Valparaíso de Goiás/GO">Valparaíso de Goiás/GO</option>
-              <option value="Águas Lindas de Goiás/GO">Águas Lindas de Goiás/GO</option>
-            </select>
-
-
-          </div>
-
-
-          <!-- botões de grupo -->
-
-
-          <div class="filters">
-
-
-            <button class="filter-btn active" onclick="filterFiliadas('all')">Todas</button>
-
-
-            <button class="filter-btn" onclick="filterFiliadas('Especial')">Especial</button>
-
-
-            <button class="filter-btn" onclick="filterFiliadas('Acesso')">Acesso</button>
-
-
-          </div>
-
-
-        </div>
-
-
-        <section aria-label="Lista de quadrilhas filiadas">
-          <section aria-label="Lista de quadrilhas filiadas">
-          <section aria-label="Lista de quadrilhas filiadas">
-          <section aria-label="Lista de quadrilhas filiadas">
-          <div class="grid grid-large" id="filiadasGrid">
-
-<article class="card quadrilha-card">
-            <a class="quadrilha-card-link" href="quadrilha/tico-tico-no-fuba.html">
-              <img class="card-image" src="assets/fotos-quadrilhas/tico-tico-no-fuba-capa.jpg" alt="Tico Tico no Fubá - Águas Lindas de Goiás/GO - Grupo Acesso | LINQ-DFE" loading="lazy">
-              <div class="card-overlay">
-                <h2 class="card-title">Tico Tico no Fubá</h2>
-                <div class="card-meta">
-                  <span>Águas Lindas de Goiás/GO</span>
-                  <span class="badge badge-secondary">Acesso</span>
-                </div>
-              </div>
-            </a>
-          </article>
-
-<article class="card quadrilha-card">
-            <a class="quadrilha-card-link" href="quadrilha/vai-mas-nao-vai.html">
-              <img class="card-image" src="assets/fotos-quadrilhas/vai-mas-nao-vai-capa.jpg" alt="Vai Mas Não Vai - Luziânia/GO - Grupo Especial | LINQ-DFE" loading="lazy">
-              <div class="card-overlay">
-                <h2 class="card-title">Vai Mas Não Vai</h2>
-                <div class="card-meta">
-                  <span>Luziânia/GO</span>
-                  <span class="badge">Especial</span>
-                </div>
-              </div>
-            </a>
-          </article>
-
-<article class="card quadrilha-card">
-            <a class="quadrilha-card-link" href="quadrilha/xamegar.html">
-              <img class="card-image" src="assets/fotos-quadrilhas/xamegar-capa.jpg" alt="Xamegar - Paranoá/DF - Grupo Especial | LINQ-DFE" loading="lazy">
-              <div class="card-overlay">
-                <h2 class="card-title">Xamegar</h2>
-                <div class="card-meta">
-                  <span>Paranoá/DF</span>
-                  <span class="badge">Especial</span>
-                </div>
-              </div>
-            </a>
-          </article>
-
-<article class="card quadrilha-card">
-            <a class="quadrilha-card-link" href="quadrilha/xem-nhem-nhem.html">
-              <img class="card-image" src="assets/fotos-quadrilhas/xem-nhem-nhem-capa.jpg" alt="Xém Nhem Nhém - Santa Maria/DF - Grupo Acesso | LINQ-DFE" loading="lazy">
-              <div class="card-overlay">
-                <h2 class="card-title">Xém Nhem Nhém</h2>
-                <div class="card-meta">
-                  <span>Santa Maria/DF</span>
-                  <span class="badge badge-secondary">Acesso</span>
-                </div>
-              </div>
-            </a>
-          </article>
-
-<article class="card quadrilha-card">
-            <a class="quadrilha-card-link" href="quadrilha/xique-xique.html">
-              <img class="card-image" src="assets/fotos-quadrilhas/xique-xique-capa.jpg" alt="Xique Xique - Planaltina/GO - Grupo Especial | LINQ-DFE" loading="lazy">
-              <div class="card-overlay">
-                <h2 class="card-title">Xique Xique</h2>
-                <div class="card-meta">
-                  <span>Planaltina/GO</span>
-                  <span class="badge">Especial</span>
-                </div>
-              </div>
-            </a>
-          </article>
-
-          </div>
-        </section>
-        </section>
-        </section>
-        </section>
-
-
-      </div>
-
-
-    </section>
-
-
-  </main>
-
-<script type="module" src="js/quadrilhas.min.js"></script>
-
-
-  <script type="module" src="js/shared.min.js"></script>
-
-
-<footer class="site-footer" aria-label="Rodap&eacute;">
-
-  <div class="container footer-grid">
-
-    <div class="footer-col footer-brand">
-
-      <div class="logo">
-
-        <img src="assets/logos/linq-dfe.png" alt="LINQ-DFE">
-
-        <span class="logo-text">LINQ-DFE</span>
-
-      </div>
-
-      <p>Liga Independente de Quadrilhas Juninas do DF e Entorno.</p>
-
-      <div class="footer-social">
-
-        <a href="https://instagram.com/linqdfe" target="_blank" rel="noopener">Instagram</a>
-
-      </div>
-
-    </div>
-
-    <div class="footer-col">
-
-      <h3 class="footer-title">Institucional</h3>
-
-      <ul class="footer-links">
-
-        <li><a href="index.html">Inicial</a></li>
-
-        <li><a href="diretoria.html">Diretoria</a></li>
-
-        <li><a href="documentos.html">Documentos</a></li>
-
-        <li><a href="portal.html">Portal da Liga</a></li>
-
-      </ul>
-
-    </div>
-
-    <div class="footer-col">
-
-      <h3 class="footer-title">Circuito</h3>
-
-      <ul class="footer-links">
-
-        <li><a href="circuito.html">Circuito de Quadrilhas</a></li>
-
-        <li><a href="grupo-especial.html">Grupo Especial</a></li>
-
-        <li><a href="grupo-acesso.html">Grupo de Acesso</a></li>
-
-        <li><a href="temporada-2025.html">Ranking e resultados 2025</a></li>
-
-      </ul>
-
-    </div>
-
-    <div class="footer-col">
-
-      <h3 class="footer-title">Conte&uacute;do</h3>
-
-      <ul class="footer-links">
-
-        <li><a href="quadrilhas.html">Quadrilhas</a></li>
-
-        <li><a href="noticias.html">Not&iacute;cias</a></li>
-
-        <li><a href="acervo.html">Acervo</a></li>
-
-        <li><a href="sitemap.xml">Sitemap</a></li>
-
-      </ul>
-
-    </div>
-
-  </div>
-
-  <div class="container footer-bottom">
-
-    <p>&copy; 2026 LINQ-DFE - Liga Independente de Quadrilhas Juninas do DF e Entorno.</p>
-
-  </div>
-
+    <p class="links"><a href="/mapa.html">Ver no mapa</a><a href="/novas-filiacoes.html">Traga sua quadrilha para a Liga</a></p>
+  </section>
+</main>
+<script type="module" src="/js/quadrilhas.min.js"></script>
+<!-- rodape:inicio -->
+<footer class="rodape">
+  <span>Liga Independente de Quadrilhas Juninas do DF e Entorno</span>
+  <nav aria-label="Rodapé"><a href="/mapa.html">Mapa das quadrilhas</a><a href="/acervo.html">Acervo</a><a href="/fotos.html">Fotos</a><a href="/documentos.html">Documentos</a><a href="/diretoria.html">Diretoria</a><a href="/novas-filiacoes.html">Entrar na Liga</a><a href="/portal.html">Portal da Liga</a><a href="https://instagram.com/linqdfe">Instagram</a></nav>
 </footer>
-
+<!-- rodape:fim -->
 </body>
-
-
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
