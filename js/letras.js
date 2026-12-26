@@ -11,7 +11,7 @@ export class Danca{
  calc(f){const n=this.i.length;let s=0;const l=this.i.map((_,k)=>{const d=((k+.5)/n-f)*n/2.1,w=52+98*Math.exp(-d*d),p=(w-50)/25,a=Math.min(3,p|0),x=this.t[k][a]+(this.t[k][a+1]-this.t[k][a])*(p-a);s+=x;return[w,x]});return{l,s}}
  poe(f){this.f=f;const{l,s}=this.calc(f);l.forEach(([w],k)=>this.i[k].style.fontVariationSettings=`"wdth" ${w.toFixed(1)}`);this.linha.style.transform=`scaleX(${(this.W/(s*this.fs)).toFixed(4)})`}
 }
-export const fontes=()=>Promise.all(['900 40px Anybody','500 16px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(()=>document.fonts.ready);
+export const fontes=()=>Promise.all(['900 40px Anybody','500 16px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(()=>document.fonts.ready).catch(()=>{});
 
 // titulos: a letra larga atravessa a linha conforme a pagina rola
 export function rola(ds){let q=0;const f=()=>{q=0;for(const d of ds){const r=d.e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)continue;d.poe(Math.max(0,Math.min(1,1-(r.top+r.height/2)/innerHeight)))}};if(!parado)addEventListener('scroll',()=>q||=requestAnimationFrame(f),{passive:true});let w=innerWidth;addEventListener('resize',()=>{if(innerWidth!==w){w=innerWidth;ds.forEach(d=>d.mede())}f()});f()}
