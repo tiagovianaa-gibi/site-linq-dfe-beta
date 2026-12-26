@@ -39,28 +39,6 @@
         "label": "Grupo Especial 2025 (PDF)",
         "path": "assets/notas/2025/especial-2025.pdf"
       }
-    ],
-    "distrito_junino_2025": [
-      {
-        "label": "Distrito Junino 2025 - 1a etapa (PDF)",
-        "path": "assets/notas/2025/distrito-junino/1-etapa.pdf"
-      },
-      {
-        "label": "Distrito Junino 2025 - 2a etapa (PDF)",
-        "path": "assets/notas/2025/distrito-junino/2-etapa.pdf"
-      },
-      {
-        "label": "Distrito Junino 2025 - 3a etapa (PDF)",
-        "path": "assets/notas/2025/distrito-junino/3-etapa.pdf"
-      },
-      {
-        "label": "Distrito Junino 2025 - 4a etapa (PDF)",
-        "path": "assets/notas/2025/distrito-junino/4-etapa.pdf"
-      },
-      {
-        "label": "Distrito Junino 2025 - resultado final (PDF)",
-        "path": "assets/notas/2025/distrito-junino/resultado-final.pdf"
-      }
     ]
   },
   "temporada_2026": {
@@ -80,9 +58,26 @@
       {
         "label": "Grupo Especial - 2ª etapa (PDF)",
         "path": "assets/notas/2026/etapas/Grupo Especial/Especial 2 Etapa.pdf"
+      },
+      {
+        "label": "Grupo de Acesso - 3ª etapa (PDF)",
+        "path": "assets/notas/2026/etapas/Grupo de Acesso/Acesso 3 Etapa.pdf"
+      },
+      {
+        "label": "Grupo Especial - 3ª etapa (PDF)",
+        "path": "assets/notas/2026/etapas/Grupo Especial/Especial 3 Etapa.pdf"
       }
     ],
-    "final": [],
+    "final": [
+      {
+        "label": "Grupo de Acesso 2026 - resultado final (PDF)",
+        "path": "assets/notas/2026/final/acesso-2026.pdf"
+      },
+      {
+        "label": "Grupo Especial 2026 - resultado final (PDF)",
+        "path": "assets/notas/2026/final/especial-2026.pdf"
+      }
+    ],
     "rankings_computed": {
       "etapa_labels": ["1ª Etapa", "2ª Etapa", "3ª Etapa"],
       "especial": [

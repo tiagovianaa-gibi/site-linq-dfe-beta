@@ -41,38 +41,26 @@
     }
   </script>
   <link rel="stylesheet" href="css/style.min.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,900&family=Hanken+Grotesk:wght@500..700&display=swap">
+<link rel="stylesheet" href="/css/liga.min.css">
 </head>
 <body>
-  <nav>
-  <div class="container">
-    <div class="logo">
-      <img src="assets/logos/linq-dfe.png" alt="LINQ-DFE" onerror="this.style.display='none'">
-      <span class="logo-text">LINQ-DFE</span>
-    </div>
-    <ul>
-      <li><a href="index.html">Inicial</a></li>
-      <li><a href="circuito.html">Circuito</a></li>
+  <!-- topo:inicio -->
+<header class="topo">
+  <a href="/" aria-label="Página inicial da Liga"><img src="/assets/logos/liga.png" alt="Liga Independente de Quadrilhas Juninas do DF e Entorno" height="42"></a>
+  <nav aria-label="Principal"><a href="/circuito.html">Circuito</a><a href="/quadrilhas.html">Quadrilhas</a><a href="/central-de-dados/">Dados</a><a href="/noticias.html">Notícias</a><a href="/#liga" aria-current="true">A Liga</a><a href="/#apoie" class="apoie">Apoie a Liga</a></nav>
+  <button class="abre-menu" type="button" aria-expanded="false">Menu</button>
+</header>
+<div class="menu" role="dialog" aria-label="Menu"><button class="fecha" type="button">Fechar</button><a href="/circuito.html" class="d">Circuito</a><a href="/quadrilhas.html" class="d">Quadrilhas</a><a href="/central-de-dados/" class="d">Dados</a><a href="/noticias.html" class="d">Notícias</a><a href="/#liga" class="d" aria-current="true">A Liga</a><a href="/#apoie" class="d">Apoie a Liga</a></div>
+<script type="module" src="/js/topo.min.js"></script>
+<!-- topo:fim -->
 
-
-      <li><a href="cartas.html">Cartas da Liga</a></li>
-      <li><a href="dashboard/index.html">Central de Dados</a></li>
-      <li><a href="quadrilhas.html">Quadrilhas</a></li>
-      <li><a href="mapa.html">Mapa</a></li>
-      <li><a href="noticias.html">Not&iacute;cias</a></li>
-      <li><a href="acervo.html">Acervo</a></li>
-      <li><a href="diretoria.html">Diretoria</a></li>
-      <li><a href="documentos.html">Documentos</a></li>
-      <li><a href="portal.html">Portal da Liga</a></li>
-        
-    </ul>
-  </div>
-</nav>
-
-  <main>
+  <main class="conteudo">
     <section class="section page-docs">
       <div class="container">
         <div class="page-docs-header">
-          <h1 class="section-title">Documentos</h1>
+          <h1 class="section-title" data-danca>Documentos</h1>
           <p class="section-subtitle">Base oficial da temporada 2026, com regulamentos, calendário e orientações.</p>
         </div>
 
@@ -111,96 +99,14 @@
     </section>
   </main>
 
-<script type="module" src="js/documentos.min.js"></script>
   <script type="module" src="js/shared.min.js"></script>
 
-<footer class="site-footer" aria-label="Rodap&eacute;">
-
-  <div class="container footer-grid">
-
-    <div class="footer-col footer-brand">
-
-      <div class="logo">
-
-        <img src="assets/logos/linq-dfe.png" alt="LINQ-DFE">
-
-        <span class="logo-text">LINQ-DFE</span>
-
-      </div>
-
-      <p>Liga Independente de Quadrilhas Juninas do DF e Entorno.</p>
-
-      <div class="footer-social">
-
-        <a href="https://instagram.com/linqdfe" target="_blank" rel="noopener">Instagram</a>
-
-      </div>
-
-    </div>
-
-    <div class="footer-col">
-
-      <h3 class="footer-title">Institucional</h3>
-
-      <ul class="footer-links">
-
-        <li><a href="index.html">Inicial</a></li>
-
-        <li><a href="diretoria.html">Diretoria</a></li>
-
-        <li><a href="documentos.html">Documentos</a></li>
-
-        <li><a href="portal.html">Portal da Liga</a></li>
-
-      </ul>
-
-    </div>
-
-    <div class="footer-col">
-
-      <h3 class="footer-title">Circuito</h3>
-
-      <ul class="footer-links">
-
-        <li><a href="circuito.html">Circuito de Quadrilhas</a></li>
-
-        <li><a href="grupo-especial.html">Grupo Especial</a></li>
-
-        <li><a href="grupo-acesso.html">Grupo de Acesso</a></li>
-
-        <li><a href="temporada-2025.html">Ranking e resultados 2025</a></li>
-
-      </ul>
-
-    </div>
-
-    <div class="footer-col">
-
-      <h3 class="footer-title">Conte&uacute;do</h3>
-
-      <ul class="footer-links">
-
-        <li><a href="quadrilhas.html">Quadrilhas</a></li>
-
-        <li><a href="noticias.html">Not&iacute;cias</a></li>
-
-        <li><a href="acervo.html">Acervo</a></li>
-
-        <li><a href="sitemap.xml">Sitemap</a></li>
-
-      </ul>
-
-    </div>
-
-  </div>
-
-  <div class="container footer-bottom">
-
-    <p>&copy; 2026 LINQ-DFE - Liga Independente de Quadrilhas Juninas do DF e Entorno.</p>
-
-  </div>
-
+<!-- rodape:inicio -->
+<footer class="rodape">
+  <span>Liga Independente de Quadrilhas Juninas do DF e Entorno</span>
+  <nav aria-label="Rodapé"><a href="/mapa.html">Mapa das quadrilhas</a><a href="/acervo.html">Acervo</a><a href="/fotos.html">Fotos</a><a href="/documentos.html">Documentos</a><a href="/diretoria.html">Diretoria</a><a href="/novas-filiacoes.html">Entrar na Liga</a><a href="/portal.html">Portal da Liga</a><a href="https://instagram.com/linqdfe">Instagram</a></nav>
 </footer>
+<!-- rodape:fim -->
 
 </body>
 </html>

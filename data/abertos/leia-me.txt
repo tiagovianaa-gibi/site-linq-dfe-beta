@@ -1,0 +1,29 @@
+﻿NOTAS DO CIRCUITO DE QUADRILHAS JUNINAS DO DISTRITO FEDERAL E ENTORNO
+Liga Independente de Quadrilhas Juninas do DF e Entorno (LINQ-DFE)
+https://linqdfe.com.br/central-de-dados/
+
+O QUE HÁ AQUI
+resultados.csv     Colocação e total oficial de cada quadrilha, 2022 a 2026 (123 linhas)
+etapas.csv         Nota de cada etapa, com a soma dos quesitos e o desconto (419 linhas)
+quesitos.csv       Nota de cada quesito em cada etapa (2535 linhas)
+avaliadores.csv    As cinco notas de cada quesito, 2024 a 2026, sem nomes (1521 linhas)
+campeas.csv        Campeãs do Circuito desde 2001 e pódios no Concurso Nacional (39 linhas)
+
+FORMATO
+Texto UTF-8, colunas separadas por ponto e vírgula, vírgula nos decimais.
+
+COMO LER
+- A colocação é a oficial, já com os descontos e os desempates do regulamento.
+- O número de etapas e de quesitos mudou ao longo dos anos: totais de anos diferentes não se comparam.
+- A nota do quesito em cada etapa vai até 30. No Acesso de 2023 e de 2024, vai até 50.
+- De 2024 em diante, cada quesito tem cinco notas, de 0 a 10. A maior e a menor saem, e as outras três são somadas.
+  No Acesso de 2024, as cinco foram somadas.
+- Em 2024 e 2025, o Especial teve também o quesito Temática.
+- "Desclassificada" é a quadrilha sem nota na etapa. Quando há um número em nota_da_etapa, é a pontuação oficial.
+- O número do avaliador segue a ficha de cada etapa e pode não ser a mesma pessoa em outra.
+- As campeãs do Acesso estão registradas a partir de 2022.
+
+DE ONDE VÊM
+Das planilhas e das fichas de apuração da Liga. Onde a planilha e a apuração oficial eram diferentes, vale a apuração.
+Os descontos de 2022 e 2023 são a diferença entre a soma dos quesitos e a nota oficial; as fichas desses anos não dizem o motivo.
+As campeãs de antes de 2022 e os pódios no Concurso Nacional vêm do registro publicado no site da Liga.
