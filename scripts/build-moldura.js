@@ -8,7 +8,7 @@ const path = require("path");
 const { topo, rodape, LETRAS } = require("./moldura");
 
 const ROOT = path.resolve(__dirname, "..");
-const FORA = new Set(["portal-dashboard.html", "manutencao.html", "preview-certificado.html", "filiadas.html", "quadrilha.html"]);
+const FORA = new Set(["portal-dashboard.html", "manutencao.html", "preview-certificado.html", "filiadas.html", "quadrilha.html", "cartas.html"]);
 const PASTAS = ["noticia", "noticias", "bloco-arriuna", "pre-junino", "trofeu-quadrilheiro", "central-de-dados"];
 
 function lista(dir, fundo) {
