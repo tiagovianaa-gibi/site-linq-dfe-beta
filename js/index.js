@@ -1,153 +1,54 @@
-/* ============================================
-   INDEX.JS - Lógica da Home
-   ============================================ */
+/* Página inicial: abertura em sanfona, parede de nomes e as três últimas notícias. */
+import{$,el,Danca,fontes,rola}from'./letras.js';
+import{dados,parede,Sanfona,sorteia}from'./vitrine.js';
 
-import { loadJSON, getMiniPhoto, getQuadrilhaPhoto, applyFocal, slugify } from './shared.js';
+async function inicio() {
+const [qs] = await Promise.all([dados(), fontes()]);
 
-let quadrilhas = [];
-let parceiros = [];
+// No celular o título quebra em duas linhas, cada uma na largura toda.
+const h = $('#t');
+let linhas;
+if (innerWidth < 700) {
+  h.setAttribute('aria-label', h.textContent);
+  h.textContent = '';
+  h.append(...['O futuro', 'é junino'].map((x) => el('span', { textContent: x })));
+  linhas = [...h.children].map((s) => { s.dataset.max = '.2'; return new Danca(s); });
+} else linhas = [new Danca(h)];
 
-/**
- * Renderiza card de quadrilha
- */
-function renderQuadrilhaCard(quad, destacado = false) {
-  const photo = getQuadrilhaPhoto(quad);
-  const posicao = quad.posicao_2026 || quad.posicao;
-  const grupoLabel = (() => {
-    if (quad.grupo_2026) {
-      return quad.grupo_2026.toLowerCase() === 'acesso' ? 'Acesso' : 'Especial';
-    }
-    return quad.grupo || '';
-  })();
-  const isAcessoGrupo = grupoLabel.toLowerCase() === 'acesso';
-  const card = document.createElement('div');
-  card.className = destacado ? 'card quadrilha-card' : 'card quadrilha-card';
-  card.onclick = () => {
-    const slug = quad.slug || slugify(quad.nome || '');
-    const target = `quadrilha/${slug}.html`;
-    window.location.href = target;
-  };
+// A letra larga do título acompanha a dobra aberta; o nome da quadrilha anda junto.
+const quem = $('#quem'), nome = $('b', quem), cidade = $('span', quem);
+let atual = '';
+const sanfona = new Sanfona($('#sf'), sorteia(qs), (q, x, f, s) => {
+  linhas.forEach((l, i) => l.poe(linhas.length > 1 && i ? 1 - f : f));
+  if (q.nome !== atual) { atual = nome.textContent = q.nome; cidade.textContent = q.cidade; }
+  const lim = s.W - quem.offsetWidth - 110;
+  quem.style.transform = `translateX(${Math.max(16, Math.min(lim, x + (x < 16 ? 16 : 0))).toFixed(1)}px)`;
+});
 
-  const img = document.createElement('img');
-  img.src = getMiniPhoto(photo);
-  img.alt = quad.nome;
-  img.className = 'card-image';
-  img.loading = 'lazy';
-  img.onerror = function() {
-    // Sem miniatura, tenta a foto inteira antes da imagem padrão.
-    this.onerror = () => {
-      this.onerror = null;
-      this.src = 'assets/banners/placeholder.jpg';
-    };
-    this.src = photo;
-  };
+const pausa = $('#pausa');
+const rotulo = () => { pausa.textContent = sanfona.pausa ? 'Mover' : 'Pausar'; pausa.setAttribute('aria-pressed', sanfona.pausa); };
+pausa.onclick = () => { sanfona.pausa = !sanfona.pausa; rotulo(); };
+rotulo();
 
-  if (quad.focal) {
-    applyFocal(img, quad.focal);
-  }
+let w = innerWidth;
+addEventListener('resize', () => { if (innerWidth !== w) { w = innerWidth; linhas.forEach((l) => l.mede()); } });
 
-  const overlay = document.createElement('div');
-  overlay.className = 'card-overlay';
-  overlay.innerHTML = `
-    <div style="display:flex; flex-direction:column; gap:6px;">
-      <h3 class="card-title" style="margin:0;">${quad.nome}</h3>
-      <div class="card-meta" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-        <span>${quad.cidade || ''}</span>
-        ${posicao ? `<span class="badge ${isAcessoGrupo ? 'badge-secondary' : ''}">${posicao}</span>` : ''}
-        <span class="badge ${isAcessoGrupo ? 'badge-secondary' : ''}">${grupoLabel}</span>
-      </div>
-    </div>
-  `;
+parede($('#parede'), qs, { cidade: $('#cidade'), az: $('#az'), conta: $('#conta') });
+rola([...document.querySelectorAll('.r')].map((e) => new Danca(e)));
 
-  card.appendChild(img);
-  if (destacado) {
-    card.appendChild(overlay);
-  } else {
-    const body = document.createElement('div');
-    body.className = 'card-body';
-    body.innerHTML = `
-      <h3 class="card-title">${quad.nome}</h3>
-      <div class="card-meta">
-        <span>${quad.cidade || ''}</span>
-        <span class="badge ${isAcessoGrupo ? 'badge-secondary' : ''}">${grupoLabel}</span>
-        ${posicao ? `<span>${posicao}º</span>` : ''}
-      </div>
-    `;
-    card.appendChild(body);
-  }
+// Três últimas notícias. As que citam uma quadrilha no título ficam só na página de notícias,
+// para nenhuma aparecer mais do que as outras na abertura do site.
+const minusculas = (t) => (t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t);
+const noticias = await fetch('/data/noticias.json').then((r) => r.json()).catch(() => []);
+$('#not').append(...noticias
+  .filter((n) => n.data && n.slug && !qs.some((q) => n.titulo.toLowerCase().includes(q.nome.toLowerCase())))
+  .sort((a, b) => b.data.localeCompare(a.data))
+  .slice(0, 3)
+  .map((n) => el('li', {}, el('a', { href: `/noticias/${encodeURIComponent(n.slug)}/` },
+    el('time', { dateTime: n.data, textContent: new Date(`${n.data}T12:00`).toLocaleDateString('pt-BR') }),
+    el('span', { textContent: minusculas(n.titulo) })))));
 
-  return card;
+if (location.hash) $(location.hash)?.scrollIntoView();
 }
 
-/**
- * Renderiza destaques por grupo (Top 6)
- */
-function renderHighlights() {
-  const especialGrid = document.getElementById('destaquesEspecial');
-  const acessoGrid = document.getElementById('destaquesAcesso');
-
-  if (especialGrid) {
-    const especial = quadrilhas
-      .filter((q) => (q.grupo_2026 ? q.grupo_2026.toLowerCase() === 'especial' : q.grupo === 'Especial'))
-      .sort((a, b) => (a.posicao_2026 || 999) - (b.posicao_2026 || 999))
-      .slice(0, 6);
-
-    especialGrid.innerHTML = '';
-    especial.forEach((quad) => {
-      especialGrid.appendChild(renderQuadrilhaCard(quad, true));
-    });
-  }
-
-  if (acessoGrid) {
-    const acesso = quadrilhas
-      .filter((q) => (q.grupo_2026 ? q.grupo_2026.toLowerCase() === 'acesso' : q.grupo === 'Acesso'))
-      .sort((a, b) => (a.posicao_2026 || 999) - (b.posicao_2026 || 999))
-      .slice(0, 6);
-
-    acessoGrid.innerHTML = '';
-    acesso.forEach((quad) => {
-      acessoGrid.appendChild(renderQuadrilhaCard(quad, true));
-    });
-  }
-}
-
-/**
- * Renderiza parceiros
- */
-function renderParceiros() {
-  const grid = document.getElementById('parceirosGrid');
-  if (!grid) return;
-
-  grid.innerHTML = '';
-  parceiros.forEach((parceiro) => {
-    const card = document.createElement('div');
-    card.className = 'card';
-
-    card.innerHTML = `
-      <div class="card-body" style="text-align: center;">
-        <img src="${parceiro.logo}" alt="${parceiro.nome}" style="max-height: 80px; max-width: 100%; margin-bottom: var(--spacing-sm);" onerror="this.style.display='none'">
-        <h3 class="card-title">${parceiro.nome}</h3>
-        ${parceiro.url ? `<a href="${parceiro.url}" target="_blank" class="btn btn-outline" style="margin-top: var(--spacing-sm);">Visitar</a>` : ''}
-      </div>
-    `;
-
-    grid.appendChild(card);
-  });
-}
-
-/**
- * Inicialização
- */
-async function init() {
-  quadrilhas = (await loadJSON('data/quadrilhas.json')) || [];
-  parceiros = (await loadJSON('data/parceiros.json')) || [];
-
-  renderHighlights();
-  renderParceiros();
-
-  import('./shared.js').then((module) => {
-    module.setActiveNav();
-  });
-}
-
-init();
+inicio();

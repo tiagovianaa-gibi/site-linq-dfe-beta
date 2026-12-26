@@ -2,7 +2,6 @@
   loadJSON,
   buildPhotoCandidates,
   setupImageFallbacks,
-  setActiveNav,
   slugify
 } from "./shared.js";
 
@@ -30,7 +29,6 @@ function normalizeName(str = "") {
 document.addEventListener("DOMContentLoaded", init);
 
 async function init() {
-  setActiveNav();
   selectedSeason = getSeasonFromURL();
   quadrilhas = (await safeLoad("data/quadrilhas.json", [])) || [];
   historico = (await safeLoad("data/historico_circuito.json", {})) || {};

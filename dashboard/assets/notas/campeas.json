@@ -1,0 +1,36 @@
+{
+ "leiaMe": "Campeãs do Especial antes de 2022 (de 2022 em diante vêm das notas) e pódios do DF no Nacional da CONFEBRAQ. Mesmos dados de campeoes-circuito.html e confebraq.html; os testes comparam.",
+ "especial": {
+  "2001": "Mala Véia",
+  "2002": "Êta Lasqueira",
+  "2003": "Êta Lasqueira",
+  "2004": "Mala Véia",
+  "2005": "Arroxa o Nó",
+  "2006": "Mala Véia",
+  "2007": "Êta Lasqueira",
+  "2008": "Si Bobiá a Gente Pimba",
+  "2009": "Pau Melado",
+  "2010": "Pau Melado",
+  "2011": "Si Bobiá a Gente Pimba",
+  "2012": "Si Bobiá a Gente Pimba",
+  "2013": "Pau Melado",
+  "2014": "Si Bobiá a Gente Pimba",
+  "2015": "Si Bobiá a Gente Pimba",
+  "2016": "Triscou Queimou",
+  "2017": "Arroxa o Nó",
+  "2018": "Si Bobiá a Gente Pimba",
+  "2019": "Si Bobiá a Gente Pimba"
+ },
+ "nacional": {
+  "2005": ["Vice", "Arroxa o Nó"],
+  "2006": ["Campeã", "Mala Véia"],
+  "2008": ["Vice", "Si Bobiá a Gente Pimba"],
+  "2009": ["Vice", "Pau Melado"],
+  "2017": ["Campeã", "Arroxa o Nó"],
+  "2019": ["Campeã", "Si Bobiá a Gente Pimba"],
+  "2022": ["3º lugar", "Si Bobiá a Gente Pimba"],
+  "2023": ["Vice", "Formiga da Roça"],
+  "2024": ["Campeã", "Arroxa o Nó"],
+  "2026": ["3º lugar", "Arroxa o Nó"]
+ }
+}
