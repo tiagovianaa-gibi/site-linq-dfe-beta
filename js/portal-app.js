@@ -1630,6 +1630,7 @@ const SAMPLE_QUADRILHAS = [
   { id: "paixao-cangaco",         nome: "Paixão Cangáço",         cidade: "Águas Lindas de Goiás", uf: "GO", grupo_atual: "ACESSO"   },
   { id: "xuva-de-prata",          nome: "Xuva de Prata",          cidade: "Santa Maria",          uf: "DF", grupo_atual: "ACESSO"   },
   { id: "traia-vea",              nome: "Traia Véa",              cidade: "Luziânia",             uf: "GO", grupo_atual: null       },
+  { id: "elite-do-cerrado",       nome: "Elite do Cerrado",       cidade: "Valparaíso de Goiás",  uf: "GO", grupo_atual: null       },
 ];
 
 
