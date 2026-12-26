@@ -1486,5 +1486,40 @@
       "casal_noivos_2026": "A confirmar"
     },
     "logo": "traia-vea-logo.PNG"
+  },
+  {
+    "id": 30,
+    "nome": "Elite do Cerrado",
+    "slug": "elite-do-cerrado",
+    "cidade": "Valparaíso de Goiás/GO",
+    "uf": "GO",
+    "grupo": "Filiada",
+    "grupo_2025": null,
+    "posicao_2025": null,
+    "foto": "elite-do-cerrado.jpg",
+    "foto_capa": "elite-do-cerrado-capa.jpg",
+    "instagram": "@elitedocerrado",
+    "focal": {
+      "x": 0.5,
+      "y": 0.2
+    },
+    "coords": {
+      "lat": -16.07,
+      "lng": -47.98
+    },
+    "pontos2025": null,
+    "notas_2025": {
+      "total": null
+    },
+    "historico": [],
+    "perfil": {
+      "bio": "A Quadrilha Junina Elite do Cerrado é de Valparaíso de Goiás/GO e dança desde 2014. Participou do Circuito da Liga em 2022, no Grupo de Acesso, e agora está de volta à LINQ-DFE como filiada.",
+      "tema_2026": "Guiados pelo coração, unidos pela tradição",
+      "idade_grupo": "12 anos",
+      "elenco_aproximado": "A confirmar",
+      "marcador": "A confirmar",
+      "casal_noivos_2026": "A confirmar"
+    },
+    "logo": "elite-do-cerrado-logo.png"
   }
 ]
