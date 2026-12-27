@@ -40,15 +40,45 @@ rola([...document.querySelectorAll('.r')].map((e) => new Danca(e)));
 // para nenhuma aparecer mais do que as outras na abertura do site.
 const minusculas = (t) => (t === t.toUpperCase() ? t[0] + t.slice(1).toLowerCase() : t);
 const noticias = await fetch('/data/noticias.json').then((r) => r.json()).catch(() => []);
-$('#not').append(...noticias
-  .filter((n) => n.data && n.slug && !qs.some((q) => n.titulo.toLowerCase().includes(q.nome.toLowerCase())))
+const comPagina = new Set(noticias.map((n) => n.slug));
+const mostra = (lista) => $('#not').replaceChildren(...lista
+  .filter((n) => n.titulo && n.data && n.slug && !qs.some((q) => n.titulo.toLowerCase().includes(q.nome.toLowerCase())))
   .sort((a, b) => b.data.localeCompare(a.data))
   .slice(0, 3)
-  .map((n) => el('li', {}, el('a', { href: `/noticias/${encodeURIComponent(n.slug)}/` },
+  .map((n) => el('li', {}, el('a', { href: comPagina.has(n.slug) ? `/noticias/${encodeURIComponent(n.slug)}/` : `/noticia.html?slug=${encodeURIComponent(n.slug)}` },
     el('time', { dateTime: n.data, textContent: new Date(`${n.data}T12:00`).toLocaleDateString('pt-BR') }),
     el('span', { textContent: minusculas(n.titulo) })))));
+mostra(noticias);
 
 if (location.hash) $(location.hash)?.scrollIntoView();
+
+// O arquivo acima só muda na sincronização, que pode levar horas. Aqui entra o que está publicado agora.
+publicadas(noticias).then((l) => l.length && mostra(l)).catch(() => {});
+}
+
+// Consulta direta ao Firestore, sem o SDK, para a página continuar leve. Se falhar, fica a lista do arquivo.
+async function publicadas(arquivo) {
+  await import('/js/runtime-config.js');
+  const { apiKey, projectId } = window.RUNTIME_CONFIG.firebase;
+  const campos = ['titulo', 'slug', 'dataPublicacao', 'dataAtualizacao', 'dataCriacao'];
+  const r = await fetch(`https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents:runQuery?key=${apiKey}`, {
+    method: 'POST',
+    body: JSON.stringify({ structuredQuery: {
+      select: { fields: campos.map((fieldPath) => ({ fieldPath })) },
+      from: [{ collectionId: 'noticias' }],
+      where: { fieldFilter: { field: { fieldPath: 'status' }, op: 'EQUAL', value: { stringValue: 'publicada' } } },
+    } }),
+  });
+  if (!r.ok) return [];
+  return (await r.json()).filter((x) => x.document).map(({ document: d }) => {
+    const v = (c) => d.fields?.[c]?.timestampValue || d.fields?.[c]?.stringValue || '';
+    const id = d.name.split('/').pop();
+    return {
+      titulo: v('titulo'),
+      slug: v('slug') || arquivo.find((n) => n.id === id)?.slug,
+      data: (v('dataPublicacao') || v('dataAtualizacao') || v('dataCriacao')).slice(0, 10),
+    };
+  });
 }
 
 inicio();
