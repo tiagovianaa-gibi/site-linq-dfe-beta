@@ -22,7 +22,10 @@ h2{font-size:clamp(44px,8.6vw,132px)}
 .anos{display:flex;margin-top:36px;height:clamp(140px,20vw,280px)}
 .anos a{flex:1 1 0;min-width:0;display:flex;align-items:end;padding:14px;overflow:hidden;background:var(--tinta);color:var(--papel);border-left:1px solid var(--papel);font-size:clamp(22px,4.4vw,64px);transition:flex-grow .45s cubic-bezier(.2,.8,.2,1),background .2s;font-variation-settings:"wdth" 60}.anos a:first-child{border:0}
 .anos a:hover,.anos a:focus-visible{flex-grow:2.4;background:var(--sinal)}
-.marca{position:relative;margin-top:clamp(88px,12vw,176px);padding:0;min-height:88svh;background:var(--tinta);color:var(--papel);overflow:hidden;display:flex;flex-direction:column;justify-content:end}
+/* fotos dos anos e da arena: o escuro embaixo garante a leitura do texto */
+.s .anos a{position:relative;isolation:isolate}.s .anos a img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.s .anos a::after{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(transparent 45%,rgb(0 0 0/.78))}
+.marca picture img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:42% 100%}.marca picture::after{content:'';position:absolute;inset:0;background:linear-gradient(rgb(20 0 30/.72),rgb(20 0 30/.5) 38%,transparent 62%)}
+.marca{position:relative;margin-top:clamp(88px,12vw,176px);padding:0;min-height:88svh;background:var(--tinta);color:var(--papel);overflow:hidden;display:flex;flex-direction:column;justify-content:start}
 .marca>div{position:relative;padding:var(--m)}.marca p{max-width:40ch;margin:18px 0 26px;font-size:clamp(18px,1.7vw,23px);line-height:1.4}
 .marca .apoie{background:var(--papel);color:var(--tinta);display:inline-block;font-weight:700;padding:14px 24px}.marca .apoie:hover{background:var(--sinal);color:#fff}
 /* ficha */
