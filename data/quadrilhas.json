@@ -1521,5 +1521,75 @@
       "casal_noivos_2026": "A confirmar"
     },
     "logo": "elite-do-cerrado-logo.png"
+  },
+  {
+    "id": 31,
+    "nome": "Si Bobiá a Gente Pimba",
+    "slug": "si-bobia-a-gente-pimba",
+    "cidade": "Samambaia/DF",
+    "uf": "DF",
+    "grupo": "Filiada",
+    "grupo_2025": null,
+    "posicao_2025": null,
+    "foto": "si-bobia-a-gente-pimba.jpg",
+    "foto_capa": "si-bobia-a-gente-pimba-capa.jpg",
+    "instagram": "@pimbaoficial",
+    "focal": {
+      "x": 0.5,
+      "y": 0.3
+    },
+    "coords": {
+      "lat": -15.87,
+      "lng": -48.08
+    },
+    "pontos2025": null,
+    "notas_2025": {
+      "total": null
+    },
+    "historico": [],
+    "perfil": {
+      "bio": "A Quadrilha Junina Si Bobiá a Gente Pimba é de Samambaia/DF e completa 35 anos em 2027. É a maior vencedora do Circuito da Liga, com oito títulos no Grupo Especial: 2008, 2011, 2012, 2014, 2015, 2018, 2019 e 2022. Em 2019, também foi campeã do Concurso Nacional da CONFEBRAQ. Agora está de volta à LINQ-DFE como filiada.",
+      "tema_2026": "A confirmar",
+      "idade_grupo": "35 anos em 2027",
+      "elenco_aproximado": "A confirmar",
+      "marcador": "A confirmar",
+      "casal_noivos_2026": "A confirmar"
+    },
+    "logo": "si-bobia-a-gente-pimba-logo.png"
+  },
+  {
+    "id": 32,
+    "nome": "Sanfona Lascada",
+    "slug": "sanfona-lascada",
+    "cidade": "Ceilândia/DF",
+    "uf": "DF",
+    "grupo": "Filiada",
+    "grupo_2025": null,
+    "posicao_2025": null,
+    "foto": "sanfona-lascada.jpg",
+    "foto_capa": "sanfona-lascada-capa.jpg",
+    "instagram": "A confirmar",
+    "focal": {
+      "x": 0.5,
+      "y": 0.3
+    },
+    "coords": {
+      "lat": -15.82,
+      "lng": -48.1
+    },
+    "pontos2025": null,
+    "notas_2025": {
+      "total": null
+    },
+    "historico": [],
+    "perfil": {
+      "bio": "A Quadrilha Junina Sanfona Lascada é de Ceilândia/DF e completa 45 anos em 2027. Participou do Circuito da Liga em 2022 e 2023, no Grupo Especial, e agora está de volta à LINQ-DFE como filiada.",
+      "tema_2026": "A confirmar",
+      "idade_grupo": "45 anos em 2027",
+      "elenco_aproximado": "A confirmar",
+      "marcador": "A confirmar",
+      "casal_noivos_2026": "A confirmar"
+    },
+    "logo": "sanfona-lascada-logo.png"
   }
 ]
