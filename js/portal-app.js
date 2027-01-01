@@ -1631,6 +1631,8 @@ const SAMPLE_QUADRILHAS = [
   { id: "xuva-de-prata",          nome: "Xuva de Prata",          cidade: "Santa Maria",          uf: "DF", grupo_atual: "ACESSO"   },
   { id: "traia-vea",              nome: "Traia Véa",              cidade: "Luziânia",             uf: "GO", grupo_atual: null       },
   { id: "elite-do-cerrado",       nome: "Elite do Cerrado",       cidade: "Valparaíso de Goiás",  uf: "GO", grupo_atual: null       },
+  { id: "si-bobia-a-gente-pimba", nome: "Si Bobiá a Gente Pimba", cidade: "Samambaia",            uf: "DF", grupo_atual: null       },
+  { id: "sanfona-lascada",        nome: "Sanfona Lascada",        cidade: "Ceilândia",            uf: "DF", grupo_atual: null       },
 ];
 
 
