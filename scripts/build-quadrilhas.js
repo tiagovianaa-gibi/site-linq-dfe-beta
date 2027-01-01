@@ -134,7 +134,8 @@ ${insta ? `      <a class="vai" href="https://instagram.com/${h(insta)}" target=
   <section class="s"><h2 class="d">No Circuito</h2>
 ${linhas.length ? `    <table><thead><tr><th>Ano</th><th>Grupo</th><th>Posição</th><th>Pontos</th></tr></thead><tbody>
 ${linhas.map((l) => `      <tr>${l.map((v) => `<td>${h(v)}</td>`).join("")}</tr>`).join("\n")}
-    </tbody></table>` : `    <p class="rot">Ainda sem histórico cadastrado no Circuito.</p>`}
+    </tbody></table>
+    <p class="rot">A tabela traz os resultados do Circuito a partir de 2022. Participações anteriores, quando houve, não aparecem aqui.</p>` : `    <p class="rot">Ainda sem histórico cadastrado no Circuito.</p>`}
   </section>
   <nav class="fvizinhas" aria-label="Outras quadrilhas"><a class="d" href="/quadrilha/${ant.slug}.html"><small>Anterior</small>${h(ant.nome)}</a><a class="d" href="/quadrilha/${pro.slug}.html"><small>Próxima</small>${h(pro.nome)}</a></nav>
 </main>
