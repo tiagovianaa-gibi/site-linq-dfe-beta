@@ -128,8 +128,7 @@ ${resto.length ? `        <details><summary>Ler a história</summary>${resto.map
 ` : ""}      <ul class="fatos">${fatos.map(([a, b]) => `<li><span>${a}</span><b>${h(b)}</b></li>`).join("")}</ul>
 ${insta ? `      <a class="vai" href="https://instagram.com/${h(insta)}" target="_blank" rel="noopener">Contratar pelo Instagram</a>\n` : ""}    </div>
   </div>
-  <section class="s"><div class="lado"><h2 class="d">No Circuito</h2>${linhas.length ? `
-    <p class="rot" style="margin-top:14px">Antes de 2022, a tabela traz só títulos e pódios. Outras participações, quando houve, não aparecem aqui.</p>` : ""}</div>
+  <section class="s"><h2 class="d">No Circuito</h2>
 ${linhas.length ? `    <table><thead><tr><th>Ano</th><th>Grupo</th><th>Posição</th><th>Pontos</th></tr></thead><tbody>
 ${linhas.map((l) => `      <tr>${l.map((v) => `<td>${h(v)}</td>`).join("")}</tr>`).join("\n")}
     </tbody></table>` : `    <p class="rot">Ainda sem histórico cadastrado no Circuito.</p>`}
