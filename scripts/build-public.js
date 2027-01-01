@@ -22,7 +22,6 @@ const DIRS = [
   "assets",
   "bloco-arriuna",
   "central-de-dados",
-  "cerimonia-trofeu",
   "css",
   "data",
   "js",
