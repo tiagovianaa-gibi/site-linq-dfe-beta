@@ -14,12 +14,6 @@ const { topo, rodape, LETRAS } = require("./moldura");
 const ROOT = path.resolve(__dirname, "..");
 const BASE = "https://linqdfe.com.br";
 const FORA = new Set(["xuva-de-prata", "sol-de-maria"]);
-const NACIONAL = {
-  "arroxa-o-no": [[2026, "3º lugar nacional"], [2024, "Campeã nacional"], [2017, "Campeã nacional"], [2005, "Vice nacional"]],
-  "formiga-da-roca": [[2023, "Vice nacional"]],
-  "mala-veia": [[2006, "Campeã nacional"]],
-  "si-bobia-a-gente-pimba": [[2022, "3º lugar nacional"], [2019, "Campeã nacional"], [2008, "Vice nacional"]],
-};
 
 const at = (f) => path.join(ROOT, f);
 const json = (f) => JSON.parse(fs.readFileSync(at(f), "utf8").replace(/^\uFEFF/, ""));
@@ -35,6 +29,8 @@ const grava = (f, txt) => {
 
 const cores = json("scripts/quadrilhas-cores.json");
 const arquivo = json("data/historico_circuito.json");
+// Títulos do Especial antes de 2022 e pódios no Nacional.
+const campeas = json("dashboard/assets/notas/campeas.json");
 const quadrilhas = json("data/quadrilhas.json")
   .filter((q) => !FORA.has(q.slug))
   .sort((a, b) => a.nome.localeCompare(b.nome, "pt-BR"));
@@ -53,9 +49,10 @@ function historico(q) {
       if (x && falta(ano)) anos.push([ano, grupo(g), x.pos, x.total]);
     }
   }
+  for (const [ano, nome] of Object.entries(campeas.especial)) if (nome === q.nome && falta(+ano)) anos.push([+ano, "Especial", 1]);
   return [
-    ...anos.map((x) => [x[0], x[1], x[2] ? `${x[2]}º` : "-", pontos(x[3])]),
-    ...(NACIONAL[q.slug] || []).map((x) => [x[0], "CONFEBRAQ", x[1], "-"]),
+    ...anos.map((x) => [x[0], x[1], +x[2] === 1 ? "Campeã" : x[2] ? `${x[2]}º` : "-", pontos(x[3])]),
+    ...Object.entries(campeas.nacional).filter(([, x]) => x[1] === q.nome).map(([ano, x]) => [+ano, "CONFEBRAQ", `${x[0]} nacional`, "-"]),
   ].sort((a, b) => b[0] - a[0]);
 }
 
@@ -131,11 +128,11 @@ ${resto.length ? `        <details><summary>Ler a história</summary>${resto.map
 ` : ""}      <ul class="fatos">${fatos.map(([a, b]) => `<li><span>${a}</span><b>${h(b)}</b></li>`).join("")}</ul>
 ${insta ? `      <a class="vai" href="https://instagram.com/${h(insta)}" target="_blank" rel="noopener">Contratar pelo Instagram</a>\n` : ""}    </div>
   </div>
-  <section class="s"><h2 class="d">No Circuito</h2>
+  <section class="s"><div class="lado"><h2 class="d">No Circuito</h2>${linhas.length ? `
+    <p class="rot" style="margin-top:14px">Antes de 2022, a tabela traz só títulos e pódios. Outras participações, quando houve, não aparecem aqui.</p>` : ""}</div>
 ${linhas.length ? `    <table><thead><tr><th>Ano</th><th>Grupo</th><th>Posição</th><th>Pontos</th></tr></thead><tbody>
 ${linhas.map((l) => `      <tr>${l.map((v) => `<td>${h(v)}</td>`).join("")}</tr>`).join("\n")}
-    </tbody></table>
-    <p class="rot">A tabela traz os resultados do Circuito a partir de 2022. Participações anteriores, quando houve, não aparecem aqui.</p>` : `    <p class="rot">Ainda sem histórico cadastrado no Circuito.</p>`}
+    </tbody></table>` : `    <p class="rot">Ainda sem histórico cadastrado no Circuito.</p>`}
   </section>
   <nav class="fvizinhas" aria-label="Outras quadrilhas"><a class="d" href="/quadrilha/${ant.slug}.html"><small>Anterior</small>${h(ant.nome)}</a><a class="d" href="/quadrilha/${pro.slug}.html"><small>Próxima</small>${h(pro.nome)}</a></nav>
 </main>
