@@ -18,6 +18,7 @@ const RODAPE = [
   ["Entrar na Liga", "/novas-filiacoes.html"],
   ["Portal da Liga", "/portal.html"],
   ["Instagram", "https://instagram.com/linqdfe"],
+  ["linqdfeadm@gmail.com", "mailto:linqdfeadm@gmail.com"],
 ];
 const APOIE = ["Apoie a Liga", "/#apoie"];
 
