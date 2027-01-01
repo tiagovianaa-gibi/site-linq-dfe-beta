@@ -18,6 +18,7 @@ const NACIONAL = {
   "arroxa-o-no": [[2026, "3º lugar nacional"], [2024, "Campeã nacional"], [2017, "Campeã nacional"], [2005, "Vice nacional"]],
   "formiga-da-roca": [[2023, "Vice nacional"]],
   "mala-veia": [[2006, "Campeã nacional"]],
+  "si-bobia-a-gente-pimba": [[2022, "3º lugar nacional"], [2019, "Campeã nacional"], [2008, "Vice nacional"]],
 };
 
 const at = (f) => path.join(ROOT, f);
