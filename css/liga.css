@@ -45,7 +45,7 @@ body.embedded :is(.topo,.rodape),body.auth-pending .rodape{display:none}
    os estilos próprios que algumas páginas ainda trazem no corpo. */
 body.portal-body{padding-top:0;background:var(--papel)}
 main.conteudo{margin:0!important;padding:0!important;min-height:60vh;background:none;overflow-x:clip}
-.conteudo :not([class*=leaflet],[class*=avatar],.custom-marker-city *){border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
+.conteudo :not([class*=leaflet],[class*=avatar]){border-radius:0!important;box-shadow:none!important;text-shadow:none!important}
 .conteudo :is([class*=card],[class*=shell],[class*=panel],[class*=stat],[class*=hero],[class*=item],[class*=box],[class*=wrap],[class*=chip],[class*=pill],[class*=badge],[class*=kicker],[class*=note],[class*=deadline],.section,.champions-map,.empty-state,.timeline-section,.noticia-relacionados,.noticia-faq,.noticia-body):not([class*=avatar],img){background:none!important}
 .conteudo [class*=visual-shell]::before,.conteudo [class*=visual-shell]::after,.conteudo .noticia-hero::after,.conteudo [class*=foto-card]::after{display:none!important}
 
@@ -126,7 +126,16 @@ main.conteudo{margin:0!important;padding:0!important;min-height:60vh;background:
 .conteudo #noticiasList,.conteudo #manchetesGrid{max-width:none;padding:0 var(--m)}
 .conteudo #noticiasList .card>a{height:auto;color:inherit;text-decoration:none}
 .conteudo .card-image{margin-bottom:12px}
-.custom-marker-city>div{background:var(--tinta)!important;border-radius:0!important;box-shadow:none!important}
+/* mapa das quadrilhas */
+.conteudo #map{z-index:0;background:#f1f1f1}
+.mapa-fundo{filter:grayscale(1) contrast(.7) brightness(1.22)}
+.mapa-bolha.leaflet-marker-icon{display:flex;align-items:center;justify-content:center;background:var(--tinta);color:var(--papel);border:2px solid var(--papel);border-radius:50%;font:700 18px/1 "Hanken Grotesk",system-ui,sans-serif;transition:background .2s}
+.mapa-bolha:is(:hover,.aberta){background:var(--sinal)}
+.mapa-cidade{display:grid;gap:20px 36px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));padding-top:16px}
+.mapa-cidade p{margin:0;color:var(--cinza)}
+.mapa-quadrilhas{list-style:none;margin:0;padding:0}
+.mapa-quadrilhas li{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--linha)}
+.mapa-quadrilhas span{color:var(--cinza)}
 /* acertos por página */
 .conteudo .hero-grid>*{min-width:0;order:0!important}
 .conteudo .inscricao-card .btn{justify-self:start;margin:0}
