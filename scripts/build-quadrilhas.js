@@ -3,6 +3,8 @@
     data/vitrine.json        sanfona e parede de nomes
     quadrilha/<slug>.html    ficha de cada uma (cria a que faltar)
     index.html e quadrilhas.html   lista em texto e dados para os buscadores
+    grupo-especial.html e grupo-acesso.html   painel com as quadrilhas de cada grupo
+  O grupo da temporada está em grupo_2027; o campo "grupo" é o de 2026.
   Quadrilha nova: entra no cadastro, com a foto em assets/fotos-quadrilhas/, e
   npm run build:quadrilhas. Se houver a cena em assets/cenas/<slug>.mp4 e .webp
   (e as versões de celular em assets/cenas/m/), ela entra no lugar da foto.
@@ -71,7 +73,7 @@ function ficha(q, i) {
   const capa = `${BASE}/assets/fotos-quadrilhas/${q.foto_capa || q.foto}`;
   const titulo = h(`${q.nome} | Quadrilha Junina | LINQ-DFE`);
   const desc = h(`${q.nome}, quadrilha junina de ${q.cidade}.${tema ? ` Tema 2026: ${tema}.` : ""} Elenco, história, resultados no Circuito e contato para contratar.`);
-  const fatos = [["Cidade", q.cidade], ["Na dança há", certo(p.idade_grupo)], ["Marcador", certo(p.marcador)], ["Noivos", certo(p.casal_noivos_2026)], ["Elenco", certo(p.elenco_aproximado)]].filter((x) => x[1]);
+  const fatos = [["Cidade", q.cidade], ["Grupo em 2027", { especial: "Especial", acesso: "Acesso" }[q.grupo_2027]], ["Na dança há", certo(p.idade_grupo)], ["Marcador", certo(p.marcador)], ["Noivos", certo(p.casal_noivos_2026)], ["Elenco", certo(p.elenco_aproximado)]].filter((x) => x[1]);
   const linhas = historico(q);
   const n = quadrilhas.length;
   const [ant, pro] = [quadrilhas[(i - 1 + n) % n], quadrilhas[(i + 1) % n]];
@@ -175,6 +177,14 @@ for (const f of ["index.html", "quadrilhas.html"]) {
     .replace(/(<!-- quadrilhas:inicio -->)[\s\S]*?(<!-- quadrilhas:fim -->)/, (_, a, b) => `${a}\n${lista}\n${b}`)
     .replace(/(<script type="application\/ld\+json" id="lista-quadrilhas">)[\s\S]*?(<\/script>)/, (_, a, b) => `${a}\n${itens}\n${b}`);
   grava(f, html);
+}
+
+// 4. painel de logos de cada grupo
+for (const [f, g] of [["grupo-especial.html", "especial"], ["grupo-acesso.html", "acesso"]]) {
+  const logos = quadrilhas.filter((q) => q.grupo_2027 === g).map((q) => `<a class="hero-logo-item" href="quadrilha/${q.slug}.html" aria-label="${h(q.nome)}">
+          <img class="hero-logo" src="assets/logos-quadrilhas/${q.logo}" data-candidates="assets/logos-quadrilhas/${q.logo}" alt="Logo ${h(q.nome)}">
+        </a>`).join("\n");
+  grava(f, fs.readFileSync(at(f), "utf8").replace(/(<div class="hero-logo-wall"[^>]*>)[\s\S]*?(<\/div>)/, (_, a, b) => `${a}\n${logos}\n${b}`));
 }
 
 const semCena = vitrine.filter((q) => q.foto).map((q) => q.nome);
