@@ -63,10 +63,10 @@ function renderFallbackList(filtered) {
 
       const links = items
         .map((quad) => {
-          const grupoClass = quad.grupo === 'Especial' ? 'badge' : 'badge badge-secondary';
+          const grupoClass = grupoDe(quad) === 'Especial' ? 'badge' : 'badge badge-secondary';
           return `<li style="display:flex; align-items:center; gap:8px; margin:0 0 6px;">
               <a href="${getQuadrilhaHref(quad)}">${cleanText(quad.nome)}</a>
-              <span class="${grupoClass}">${cleanText(quad.grupo) || '-'}</span>
+              <span class="${grupoClass}">${grupoDe(quad)}</span>
             </li>`;
         })
         .join('');
@@ -79,11 +79,14 @@ function renderFallbackList(filtered) {
     .join('');
 }
 
+// O mapa mostra o grupo da temporada 2027.
+const grupoDe = (q) => (q.grupo_2027 === 'especial' ? 'Especial' : 'Acesso');
+
 function buildFilteredList() {
   let filtered = [...quadrilhas];
 
   if (currentFilter !== 'all') {
-    filtered = filtered.filter((q) => q.grupo === currentFilter);
+    filtered = filtered.filter((q) => grupoDe(q) === currentFilter);
   }
 
   if (currentSearch) {
@@ -126,7 +129,7 @@ function createCityPopup(cidadeData) {
   `;
 
   sorted.forEach((quad) => {
-    const grupoColor = quad.grupo === 'Especial' ? '#d32f2f' : '#f57c00';
+    const grupoColor = grupoDe(quad) === 'Especial' ? '#d32f2f' : '#f57c00';
     const nome = cleanText(quad.nome);
     const link = getQuadrilhaHref(quad);
     html += `
@@ -149,7 +152,7 @@ function createCityPopup(cidadeData) {
             border-radius: 12px;
             font-size: 0.75em;
             font-weight: bold;
-          ">${quad.grupo}</span>
+          ">${grupoDe(quad)}</span>
         </div>
         <a href="${link}"
            style="
