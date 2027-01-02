@@ -989,37 +989,6 @@ table .quadrilha-name {
   box-shadow: var(--shadow-sm);
 }
 
-/* Marcadores de cidade no mapa */
-.custom-marker-city {
-  background: transparent !important;
-  border: none !important;
-}
-
-/* Popup de cidade */
-.city-popup .leaflet-popup-content-wrapper {
-  border-radius: var(--border-radius);
-  box-shadow: var(--shadow-md);
-}
-
-.city-popup .leaflet-popup-content {
-  margin: 0;
-  padding: 0;
-}
-
-.city-popup .leaflet-popup-content::-webkit-scrollbar {
-  width: 8px;
-}
-
-.city-popup .leaflet-popup-content::-webkit-scrollbar-track {
-  background: var(--bg-primary);
-  border-radius: 4px;
-}
-
-.city-popup .leaflet-popup-content::-webkit-scrollbar-thumb {
-  background: var(--accent-primary);
-  border-radius: 4px;
-}
-
 /* Carrossel */
 .carousel {
   position: relative;
@@ -1219,7 +1188,7 @@ table .quadrilha-name {
   }
 
   #map {
-    height: 400px;
+    height: 360px;
   }
 
   .home-section-header {
